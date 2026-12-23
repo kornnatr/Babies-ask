@@ -1,0 +1,1522 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0E131C">
+<title>Babies ask</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="baby-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Babies ask">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one-thumb night tool. A giant record button owns the first screen; the open episode card sits right under it; history behind a bottom tab. */
+:root{
+  --bg:#F2F4F8; --surface:#FFFFFF; --soft:#E7ECF4; --ink:#1B2333; --muted:#5B6678; --line:#D8DFE9;
+  --accent:#2F4A8A; --accent-ink:#FFFFFF; --rec:#C2412D;
+  --c-hunger:#B8690F; --c-tired:#6A55A8; --c-gas:#2A7F8C; --c-comfort:#7A6A3A; --c-soothe:#9A4D73;
+  --crit:#B3261E; --crit-bg:#FBE9E7; --ok:#2E7D5B;
+  --f-display:"Mitr","IBM Plex Sans Thai",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans Thai",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#0E131C; --surface:#161E2B; --soft:#1E2838; --ink:#E5EAF2; --muted:#98A3B5; --line:#283447;
+  --accent:#9DB3EC; --accent-ink:#0E131C; --rec:#F07A62;
+  --c-hunger:#E9A24A; --c-tired:#B3A2EA; --c-gas:#6CC6D2; --c-comfort:#D3C089; --c-soothe:#E39AC0;
+  --crit:#F28B82; --crit-bg:#3A1F1E; --ok:#6FD3A3; color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.55;padding-bottom:calc(72px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+.wrap{max-width:600px;margin:0 auto;padding-inline:16px;padding-block:calc(12px + env(safe-area-inset-top,0px)) 24px;display:flex;flex-direction:column;gap:16px}
+header .app{font-family:var(--f-display);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+header .name{font-family:var(--f-display);font-weight:500;font-size:22px;margin:0}
+header .meta{color:var(--muted);font-size:13px;display:flex;gap:4px 12px;flex-wrap:wrap}
+header .meta b{color:var(--ink);font-weight:500}
+h2{font-family:var(--f-display);font-weight:500;font-size:17px;margin:0}
+h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0;font-weight:600}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hint{font-size:13px;color:var(--muted);margin:0}
+
+/* record */
+.recbox{display:flex;flex-direction:column;align-items:center;gap:10px;padding-block:8px}
+.recbtn{position:relative;margin-block:22px;width:min(56vw,220px);aspect-ratio:1;border-radius:50%;border:none;background:var(--rec);color:#fff;font-family:var(--f-display);font-size:22px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 0 0 calc(var(--lvl,0)*28px + 8px) color-mix(in srgb,var(--rec) 22%,transparent);transition:box-shadow .08s linear}
+.recbtn small{font-family:var(--f-body);font-size:13px;opacity:.9}
+.recbtn.on{background:var(--ink);color:var(--bg)}
+.recbtn:disabled{opacity:.6}
+.live{font-family:var(--f-mono);font-size:13px;color:var(--muted);min-height:20px;font-variant-numeric:tabular-nums}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qbtn{font:inherit;font-weight:500;padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:center}
+
+/* chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-size:14px;padding:8px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chips.red .chip[aria-pressed="true"]{background:var(--crit);border-color:var(--crit);color:#fff}
+.grp{display:flex;flex-direction:column;gap:6px}
+.grp .gt{font-size:13px;color:var(--muted)}
+.grp.red .gt{color:var(--crit);font-weight:600}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{font:inherit;font-weight:600;padding:12px 16px;border-radius:12px;border:none;background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid var(--line)}
+.btn.danger{background:var(--crit);color:#fff}
+input[type=number],input[type=datetime-local],textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:48px;resize:vertical}
+
+/* clips & metrics */
+.clip{border:1px dashed var(--line);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:6px}
+.clip .top{display:flex;justify-content:space-between;gap:8px;font-size:13px;align-items:center}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:6px 12px;font-size:13px}
+.metrics b{font-family:var(--f-mono);font-weight:500;font-variant-numeric:tabular-nums}
+.metrics span{color:var(--muted);display:block;font-size:12px}
+svg.env{width:100%;height:36px;display:block}
+.alert{background:var(--crit-bg);border:1px solid var(--crit);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:4px}
+.alert strong{color:var(--crit)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar{display:grid;grid-template-columns:118px 1fr 30px;gap:8px;align-items:center;font-size:14px}
+.bar .tr{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar .fl{height:100%;border-radius:6px}
+.bar .n{font-family:var(--f-mono);font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums}
+.why{font-size:13px;color:var(--muted);margin:0;padding-left:18px}
+ol.steps{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;color:#fff}
+.status{font-size:13px;color:var(--muted)}
+.status.ok{color:var(--ok)} .status.err{color:var(--crit)}
+details>summary{cursor:pointer;color:var(--accent);font-size:14px;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+
+/* sheet */
+.sheet-bg{position:fixed;inset:0;background:color-mix(in srgb,#000 45%,transparent);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:600px;border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:14px;max-height:90vh;overflow:auto}
+.stepper{display:flex;align-items:center;gap:10px}
+.stepper button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}
+.stepper .v{font-family:var(--f-mono);font-size:20px;min-width:90px;text-align:center;font-variant-numeric:tabular-nums}
+
+/* history */
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.tile .v{font-family:var(--f-display);font-size:20px;font-variant-numeric:tabular-nums}
+.tile .k{font-size:12px;color:var(--muted)}
+.hours{overflow-x:auto} .hours svg{width:100%;min-width:320px;height:120px;display:block}
+.tl{display:flex;flex-direction:column;gap:8px}
+.tl .it{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}
+.tl .tm{font-family:var(--f-mono);font-size:13px;color:var(--muted);padding-top:2px;font-variant-numeric:tabular-nums}
+.feedrow{font-size:14px;color:var(--muted);padding:6px 0}
+.daylabel{font-size:13px;font-weight:600;color:var(--muted);margin-top:6px}
+
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px));gap:8px;justify-content:center}
+nav.bottom button{flex:1;max-width:200px;font-size:14px;padding-inline:4px;font:inherit;font-weight:500;padding:10px;border-radius:12px;border:none;background:transparent;color:var(--muted);cursor:pointer}
+nav.bottom button[aria-selected="true"]{background:var(--soft);color:var(--ink)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:30;max-width:calc(100% - 32px)}
+.foot{font-size:12px;color:var(--muted)}
+.hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.hicon{width:44px;height:44px;border-radius:12px;flex:none}
+header button.name{background:none;border:none;padding:0;color:var(--ink);cursor:pointer;text-align:left;font-family:var(--f-display);font-weight:500;font-size:22px}
+header button.name::after{content:" ▾";font-size:14px;color:var(--muted)}
+.clock{font-family:var(--f-mono);font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums;text-align:center}
+.clock small{display:block;font-family:var(--f-body);font-size:12px;color:var(--muted)}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.field label{font-size:13px;color:var(--muted)}
+input[type=text],input[type=date],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+.gwrow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.importlink{font-size:13px;color:var(--accent);text-decoration:underline;cursor:pointer}
+.big{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
+.meter{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.meter>div{height:100%;border-radius:6px}
+ul.watch{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+ul.watch li{padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px;border-left:4px solid var(--accent)}
+ul.watch li.warn{border-left-color:var(--c-hunger)}
+.stg h4{margin:10px 0 2px;font-size:13px;color:var(--muted);font-weight:600}.stg ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px;font-size:14px}
+.devtl{display:flex;flex-direction:column;gap:2px}
+.devtl details{border-left:2px solid var(--line);padding:6px 0 8px 14px;position:relative}
+.devtl details>summary{color:var(--ink);font-size:15px}
+.devtl .dot{position:absolute;left:-7px;top:10px;width:12px;height:12px;border-radius:50%;background:var(--line);border:2px solid var(--bg)}
+.devtl details.past .dot{background:var(--muted)}.devtl details.cur .dot{background:var(--accent)}.devtl details.cur{border-left-color:var(--accent)}
+.gwsvg{overflow-x:auto}.gwsvg svg{width:100%;min-width:320px;height:auto;display:block}
+.alertbar{display:flex;flex-direction:column;gap:6px}.alertbar:empty{display:none}.alertbar .tlalert{padding:8px 10px;font-size:13px;gap:6px}.alertbar>.chip{align-self:flex-start;font-size:13px;padding:4px 12px}
+.tlalert{border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;background:var(--soft);border-left:4px solid var(--accent);font-size:14px}
+.tlalert.warn{border-left-color:var(--c-hunger)}.tlalert.crit{border-left-color:var(--crit);background:var(--crit-bg)}
+.tlalert .row{gap:6px}.tlalert .chip{padding:4px 12px;font-size:13px}
+.tllist{display:flex;flex-direction:column;gap:14px}.tlgroup{display:flex;flex-direction:column;gap:8px}.tlgroup.cur h3{color:var(--accent)}
+.tlev{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--surface)}
+.tlev.now{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset}.tlev.past,.tlev.done{opacity:.72}
+.tlev>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:3px}.tlev>summary::-webkit-details-marker{display:none}
+.tlhead{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.tlst{font-size:12px;font-weight:600;color:var(--muted)}.tlst.now{color:var(--accent)}.tlst.done{color:var(--ok)}.tlst.soon{color:var(--c-hunger)}
+.prep{display:flex;flex-direction:column;gap:6px;font-size:14px}.prep label{display:flex;gap:8px;align-items:flex-start}.prep input{margin-top:4px;width:18px;height:18px;flex:none}
+a.btn{text-decoration:none;display:inline-block}
+.srcs summary{color:var(--muted);font-size:13px}.srcs ul{font-size:12px;color:var(--muted);padding-left:18px}
+.cnt{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;padding:0 5px;margin-left:5px;background:#E0352B;color:#fff;font-size:12px;font-weight:600;text-align:center;box-sizing:border-box}
+#tab-baby{position:relative}#tab-cnt{position:absolute;top:0;right:4px;margin:0}
+.unread{display:inline-block;width:9px;height:9px;border-radius:50%;background:#E0352B;margin-right:7px}
+.tlalert .need{font-size:13px;color:var(--muted)}
+.prep .use{display:block;font-size:13px;color:var(--muted)}
+.stg ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:14px}
+.updbar{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:568px;margin-inline:auto;z-index:15;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 8px 8px 14px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+#installcard ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+#installcard svg{width:20px;height:20px;vertical-align:-4px;color:var(--accent)}
+.ver{font-size:12px;color:var(--muted);text-align:center;margin:0}
+/* iOS zooms the page when a focused field is under 16px */
+@supports (-webkit-touch-callout:none){input,select,textarea{font-size:16px!important}}
+.learnbox{background:var(--soft);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.corr{width:100%;border-collapse:collapse;font-size:13px}.corr th,.corr td{text-align:left;padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}.corr .pill{white-space:nowrap;font-size:11px}.corr th{color:var(--muted);font-weight:600;font-size:12px}.corr td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.gwrow .num{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.recbtn{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="hrow">
+      <div style="min-width:0">
+        <p class="app">Babies ask</p>
+        <button class="name" id="baby-name" type="button" aria-label="เปลี่ยนหรือแก้ไขข้อมูลน้อง">–</button>
+      </div>
+      <img src="baby-192.png" alt="" class="hicon" width="44" height="44">
+    </div>
+    <div class="meta"><span>อายุ <b id="age">–</b></span><span>กินล่าสุด <b id="lastfeed">ยังไม่มีบันทึก</b></span></div>
+  </header>
+
+  <!-- NOW -->
+  <main id="pane-now" style="display:flex;flex-direction:column;gap:16px">
+    <div id="installcard" class="card" hidden></div>
+    <div id="notifcard" class="card" hidden></div>
+    <div id="alertbar" class="alertbar"></div>
+    <div class="recbox">
+      <div class="clock" id="clock" aria-live="off">–</div>
+      <button class="recbtn" id="rec"><span id="rec-label">อัดเสียงร้อง</span><small id="rec-sub">แตะเพื่อเริ่ม</small></button>
+      <div class="live" id="live"></div>
+      <label class="importlink" for="audio-file">หรือนำเข้าไฟล์เสียงที่อัดไว้</label>
+      <input type="file" id="audio-file" accept="audio/*" multiple hidden>
+    </div>
+    <div class="quick">
+      <button class="qbtn" id="q-feed">บันทึกการกิน</button>
+      <button class="qbtn" id="q-new">บันทึกอาการ ไม่อัดเสียง</button>
+    </div>
+    <div class="card" id="sleepcard"></div>
+    <div id="episode"></div>
+    <div class="card" id="todaycard"></div>
+  </main>
+
+  <!-- HISTORY -->
+  <section id="pane-hist" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="tiles" id="tiles"></div>
+    <div class="card"><h3>สาเหตุที่ประเมินได้</h3><div class="bars" id="cause-bars"></div></div>
+    <div class="card"><h3>ช่วงเวลาที่ร้อง (ชั่วโมงของวัน)</h3><div class="hours" id="hours"></div></div>
+    <div class="card"><h3>วิธีที่ทำให้สงบ (ค่ากลางนาที)</h3><div class="bars" id="method-bars"></div></div>
+    <div class="card">
+      <h3>ส่งข้อมูลให้ Claude วิเคราะห์</h3>
+      <p class="hint">แชร์ไฟล์สรุป (ไม่มีไฟล์เสียง) เข้าแชท Claude ได้ตรงๆ</p>
+      <div class="row"><button class="btn" id="export">แชร์ข้อมูล</button><span class="status" id="export-st"></span></div>
+    </div>
+    <h2>ไทม์ไลน์</h2>
+    <div class="tl" id="timeline"></div>
+    <p class="foot">ข้อมูลและไฟล์เสียงเก็บอยู่ในมือถือเครื่องนี้เท่านั้น ผลประเมินเป็นการให้คะแนนตามแนวทางทั่วไป ใช้ช่วยตัดสินใจ ไม่ใช่การวินิจฉัย ถ้ามีสัญญาณอันตรายให้พบแพทย์ก่อนเสมอ</p>
+  </section>
+
+  <!-- INSIGHTS -->
+  <section id="pane-ins" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="card"><h2>วิเคราะห์ข้อมูล</h2><p class="hint" id="ins-intro"></p><div class="tiles" id="ins-tiles"></div></div>
+    <div class="card"><h3>วิธีที่ทำให้สงบ</h3><div id="ins-methods"></div></div>
+    <div class="card"><h3>ความสัมพันธ์ที่พบ (อาการ/บริบท → สาเหตุจริง)</h3><div id="ins-corr"></div></div>
+    <div class="card"><h3>รูปแบบเสียงแยกตามสาเหตุจริง</h3><div id="ins-audio"></div></div>
+    <div class="card"><h3>เวลาจนสงบ รายสัปดาห์</h3><div id="ins-weeks"></div></div>
+    <p class="foot">“สาเหตุจริง” อนุมานจากวิธีที่ทำให้น้องสงบ เช่น สงบเมื่อเข้าเต้า = หิว ความสัมพันธ์ที่แสดงเป็นสถิติจากข้อมูลของน้องคนนี้เท่านั้น ไม่ได้พิสูจน์ว่าเป็นเหตุและผล และยิ่งข้อมูลมากยิ่งเชื่อถือได้</p>
+  </section>
+
+  <!-- PROFILE -->
+  <section id="pane-baby" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="card" id="dev-alerts"></div>
+    <div class="card" id="dev-today"></div>
+    <div class="card" id="tl-card">
+      <div class="row" style="justify-content:space-between"><h2>ไทม์ไลน์ 0–3 ปี</h2><button class="btn ghost" id="tl-ics" type="button">เพิ่มนัดที่จะถึงลงปฏิทิน</button></div>
+      <p class="hint">วัคซีนหลักและวัคซีนเสริม ช่วงนอนรวน (sleep regression) ช่วงร้องมาก (PURPLE crying) และเรื่องพัฒนาการหรือความปลอดภัยที่ต้องเตรียม แตะแต่ละรายการเพื่อดูแนวทาง ของที่ต้องเตรียม และบันทึกว่าฉีดวัคซีนแล้ว</p>
+      <div class="chips" id="tl-filter"></div>
+      <div id="tl-list" class="tllist"></div>
+      <details class="srcs"><summary>แหล่งข้อมูล</summary><ul>
+        <li>ตารางวัคซีนเด็กไทย สมาคมโรคติดเชื้อในเด็กแห่งประเทศไทย 2568 และแผนสร้างเสริมภูมิคุ้มกันโรคของกระทรวงสาธารณสุข 2569 (PCV 2, 4, 12 เดือน และไข้หวัดใหญ่สำหรับเด็กต่ำกว่า 5 ปี)</li>
+        <li>PURPLE crying: Cleveland Clinic / National Center on Shaken Baby Syndrome</li>
+        <li>วงจรการนอนเริ่มเป็นรูปแบบราว 4 เดือน: American Academy of Pediatrics ส่วนช่วง regression อื่นเป็นช่วงที่พ่อแม่รายงานบ่อย ไม่ใช่เกณฑ์ทางการแพทย์</li>
+        <li>ชั่วโมงนอนที่แนะนำ: National Sleep Foundation · อาหารตามวัยและหน้าจอ: WHO · คัดกรองพัฒนาการ DSPM: กระทรวงสาธารณสุข</li>
+        <li>ตารางนัดจริงอาจต่างตามยี่ห้อวัคซีนและโรงพยาบาล ให้ยึดตามที่แพทย์นัดในสมุดบันทึกสุขภาพแม่และเด็ก</li></ul></details>
+    </div>
+    <div class="card" id="growth-card">
+      <h2>น้ำหนักและความยาว</h2>
+      <div id="gw-chart" class="gwchart"></div>
+      <div class="formgrid">
+        <div class="field"><label for="gw-date">วันที่ชั่ง</label><input id="gw-date" type="date"></div>
+        <div class="field"><label for="gw-kg">น้ำหนัก (kg)</label><input id="gw-kg" type="number" step="0.01" min="0.5" max="20" inputmode="decimal"></div>
+        <div class="field"><label for="gw-cm">ความยาว (cm)</label><input id="gw-cm" type="number" step="0.1" min="25" max="110" inputmode="decimal"></div>
+      </div>
+      <div class="row"><button class="btn" id="gw-add" type="button">เพิ่มบันทึก</button><span class="status" id="gw-st"></span></div>
+      <div id="gw-list"></div>
+    </div>
+    <div class="card"><h2>คำแนะนำตามช่วงอายุ</h2><p class="hint">แตะแต่ละช่วงเพื่อดูรายละเอียด ช่วงปัจจุบันเปิดไว้ให้แล้ว</p><div id="dev-timeline" class="devtl"></div></div>
+    <div class="card">
+      <h2>เลือกน้อง</h2>
+      <div class="chips" id="baby-list"></div>
+      <p class="hint">แต่ละคนมีประวัติการร้องและการกินแยกกัน ใช้มือถือเครื่องเดียวบันทึกได้หลายคน</p>
+    </div>
+    <div class="card" id="baby-form">
+      <div class="row" style="justify-content:space-between"><h2 id="bf-title">ข้อมูลน้อง</h2><button class="btn ghost" id="bf-new" type="button">+ เพิ่มน้องอีกคน</button></div>
+      <div class="formgrid">
+        <div class="field"><label for="bf-nick">ชื่อเล่น *</label><input id="bf-nick" type="text" maxlength="40"></div>
+        <div class="field"><label for="bf-full">ชื่อจริง</label><input id="bf-full" type="text" maxlength="80"></div>
+        <div class="field"><label for="bf-birth">วันเกิด *</label><input id="bf-birth" type="date"></div>
+        <div class="field"><label for="bf-sex">เพศ</label><select id="bf-sex"><option value="">ไม่ระบุ</option><option value="m">ชาย</option><option value="f">หญิง</option></select></div>
+        <div class="field"><label for="bf-bw">น้ำหนักแรกคลอด (kg)</label><input id="bf-bw" type="number" step="0.01" min="0.5" max="7" inputmode="decimal"></div>
+        <div class="field"><label for="bf-bl">ความยาวแรกคลอด (cm)</label><input id="bf-bl" type="number" step="0.1" min="25" max="70" inputmode="decimal"></div>
+        <div class="field"><label for="bf-feedplan">นมหลักที่กิน</label><select id="bf-feedplan"><option value="">ไม่ระบุ</option><option value="breast">นมแม่</option><option value="formula">นมผง</option><option value="mixed">นมแม่ + นมผง</option></select></div>
+        <div class="field"><label for="bf-doctor">โรงพยาบาล / กุมารแพทย์</label><input id="bf-doctor" type="text" maxlength="80"></div>
+      </div>
+      <div class="field"><label for="bf-note">บันทึกอื่นๆ</label><textarea id="bf-note" maxlength="500" placeholder="เช่น นัดฉีดวัคซีน ข้อควรระวัง"></textarea></div>
+      <div class="row"><button class="btn" id="bf-save" type="button">บันทึกข้อมูล</button><button class="btn ghost" id="bf-del" type="button">ลบน้องคนนี้</button><span class="status" id="bf-st"></span></div>
+    </div>
+
+    <p class="ver"></p>
+  </section>
+</div>
+
+<div class="updbar" id="updbar" hidden><span>มีเวอร์ชันใหม่</span><button class="chip" id="upd-go" type="button">อัปเดตเลย</button></div>
+
+<nav class="bottom" role="tablist">
+  <button id="tab-now" role="tab" aria-selected="true">ตอนนี้</button>
+  <button id="tab-hist" role="tab" aria-selected="false">ประวัติ</button>
+  <button id="tab-ins" role="tab" aria-selected="false">วิเคราะห์</button>
+  <button id="tab-baby" role="tab" aria-selected="false">พัฒนาการ<span class="cnt" id="tab-cnt" hidden></span></button>
+</nav>
+
+<div class="sheet-bg" id="feed-sheet" hidden>
+  <div class="sheet" role="dialog" aria-label="บันทึกการกิน">
+    <h2>บันทึกการกิน</h2>
+    <div class="grp"><span class="gt">ให้นมแบบไหน</span><div class="chips" id="f-method"></div></div>
+    <div class="grp" id="f-side-wrap"><span class="gt">ข้างไหน</span><div class="chips" id="f-side"></div></div>
+    <div class="grp" id="f-milk-wrap"><span class="gt">ชนิดนม</span><div class="chips" id="f-milk"></div></div>
+    <div class="grp" id="f-ml-wrap"><span class="gt" id="f-ml-label">ปริมาณที่กิน</span>
+      <div class="stepper"><button type="button" id="ml-dn" aria-label="ลด 10 ml">−</button><span class="v" id="ml-v">60 ml</span><button type="button" id="ml-up" aria-label="เพิ่ม 10 ml">+</button><span class="hint" id="ml-oz"></span></div>
+      <div class="chips" id="f-ml-preset"></div></div>
+    <div class="grp" id="f-min-wrap"><span class="gt">ดูดนานกี่นาที</span>
+      <div class="stepper"><button type="button" id="mn-dn" aria-label="ลด 5 นาที">−</button><span class="v" id="mn-v">15 นาที</span><button type="button" id="mn-up" aria-label="เพิ่ม 5 นาที">+</button></div></div>
+    <div class="grp"><span class="gt">เริ่มกินเมื่อ</span><div class="chips" id="f-when"></div>
+      <input type="datetime-local" id="f-at" aria-label="วันเวลาที่เริ่มกิน"></div>
+    <div class="row"><button class="btn" id="f-save">บันทึก</button><button class="btn ghost" id="f-cancel">ยกเลิก</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const APP_VERSION='8'; // keep in step with version.json
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const IS_APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+let babies=[],baby=null; // active baby profile
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const EPISODE_JOIN_MIN=45; // อัดใหม่ภายใน 45 นาทีหลังเริ่มเหตุการณ์ที่ยังไม่ปิด = ต่อเหตุการณ์เดิม
+const MAX_REC_SEC=60;
+
+/* ---------------- IndexedDB ---------------- */
+let idb;
+// Copies installed before version 8 keep their data in a database named "<something>-cry": keep using it.
+async function dbName(){
+  const saved=lsGet('ba-db');if(saved)return saved;
+  let old=null;
+  try{old=(await indexedDB.databases()).map(d=>d.name).find(n=>/-cry$/.test(n));}
+  catch(e){if(lsGet('ba-seeded'))throw e;} // an existing copy: stop rather than open an empty database
+  const n=old||'babies-ask';lsSet('ba-db',n);return n;
+}
+async function openDB(){const name=await dbName();return new Promise((res,rej)=>{const r=indexedDB.open(name,3);r.onupgradeneeded=()=>{const d=r.result;const has=n=>d.objectStoreNames.contains(n);
+  if(!has('entries'))d.createObjectStore('entries',{keyPath:'id'});if(!has('feeds'))d.createObjectStore('feeds',{keyPath:'id'});if(!has('audio'))d.createObjectStore('audio');if(!has('babies'))d.createObjectStore('babies',{keyPath:'id'});if(!has('sleeps'))d.createObjectStore('sleeps',{keyPath:'id'});};
+  r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+function tx(store,mode,fn){return new Promise((res,rej)=>{const t=idb.transaction(store,mode);const s=t.objectStore(store);const out=fn(s);t.oncomplete=()=>res(out&&out.result!==undefined?out.result:out);t.onerror=()=>rej(t.error);});}
+const put=(st,v,k)=>tx(st,'readwrite',s=>k===undefined?s.put(v):s.put(v,k));
+const del=(st,k)=>tx(st,'readwrite',s=>s.delete(k));
+const getAll=st=>new Promise((res,rej)=>{const r=idb.transaction(st).objectStore(st).getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const getOne=(st,k)=>new Promise((res,rej)=>{const r=idb.transaction(st).objectStore(st).get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+let entries=[],feeds=[],sleeps=[];
+// old feed records used a single `type`; convert to method/side/milk
+function normFeed(f){if(f.method)return f;const t=f.type||'';const o=Object.assign({},f);
+  if(t==='breastL'){o.method='breast';o.side='L';o.milk='breast';}else if(t==='breastR'){o.method='breast';o.side='R';o.milk='breast';}
+  else if(t==='bottleF'){o.method='bottle';o.milk='formula';}else{o.method='bottle';o.milk='breast';}
+  delete o.type;return o;}
+async function load(){
+  const bid=baby.id,first=babies[0].id; // records from before profiles belong to the first baby
+  const allE=await getAll('entries'),allF=await getAll('feeds');
+  for(const e of allE)if(!e.babyId){e.babyId=first;await put('entries',e);}
+  for(const f of allF)if(!f.babyId||!f.method){const n=normFeed(f);n.babyId=n.babyId||first;await put('feeds',n);Object.assign(f,n);delete f.type;}
+  entries=allE.filter(e=>e.babyId===bid).sort((a,b)=>b.ts-a.ts);
+  feeds=allF.filter(f=>f.babyId===bid).sort((a,b)=>b.ts-a.ts);
+  sleeps=(await getAll('sleeps')).filter(x=>x.babyId===bid).sort((a,b)=>(b.end||b.start||0)-(a.end||a.start||0));
+}
+async function loadBabies(){
+  babies=await getAll('babies');
+  if(!babies.length){const b={id:'b_'+uid(),nick:'',birth:'',sex:'',growth:[],created:Date.now()};await put('babies',b);babies=[b];}
+  babies.sort((a,b)=>(a.created||0)-(b.created||0));
+  baby=babies.find(b=>b.id===lsGet('ba-active'))||babies[0];
+}
+
+/* ---------------- vocab ---------------- */
+const SYM=[
+ {g:'สัญญาณหิว',items:[['rooting','อ้าปาก / หันหาเต้า'],['suckHand','ดูดมือ / ดูดนิ้ว'],['lipSmack','ขยับปาก / แลบลิ้น']]},
+ {g:'ท่าทางร่างกาย',items:[['restless','กระวนกระวาย / บิดตัว'],['arms','แขนป่าย'],['legsRelaxed','ขาเหยียด ไม่เกร็ง'],['legsDrawn','ขางอเกร็งเข้าหาท้อง'],['arch','แอ่นหลัง / ชันคอสู้'],['fists','กำมือแน่น'],['redFace','หน้าแดงขณะร้อง']]},
+ {g:'ง่วง / เหนื่อย',items:[['yawn','หาว / ขยี้ตา'],['stare','จ้องเหม่อ / หันหน้าหนี'],['jerky','ผวา สะดุ้ง']]},
+ {g:'ท้อง / ตัว',items:[['gas','ผายลม / ท้องแข็ง'],['spit','แหวะนม'],['hiccup','สะอึก'],['sweaty','เหงื่อออก / ห่อตัวหนาไป']]},
+ {g:'สัญญาณอันตราย',red:true,items:[['fever','ไข้ ≥ 38°C'],['lethargic','ซึม ปลุกยาก'],['shrill','ร้องเสียงแหลมผิดปกติ'],['inconsolable','ร้องไม่หยุดเกิน 2–3 ชม.'],['breathing','หายใจเร็ว / ลำบาก / ปากเขียว'],['vomit','อาเจียนพุ่ง หรือสีเขียว'],['jaundice','ตัวเหลืองมากขึ้น'],['fewWet','ผ้าอ้อมเปียก < 6 ครั้ง/วัน']]}
+];
+const SYMLABEL={};SYM.forEach(g=>g.items.forEach(([k,l])=>SYMLABEL[k]=l));
+const REDSET=new Set(SYM[4].items.map(i=>i[0]));
+const STATES=[['woke','เพิ่งตื่นนอน'],['afterFeed','เพิ่งกินเสร็จ'],['awakeLong','ตื่นอยู่นานแล้ว'],['other','อื่นๆ']];
+const DIAPERS=[['changed','เปลี่ยนแล้ว / แห้ง'],['not','ยังไม่เปลี่ยน'],['unknown','ไม่แน่ใจ']];
+const METHODS=[['breast','เข้าเต้า'],['bottle','ป้อนขวด'],['diaper','เปลี่ยนผ้าอ้อม'],['burp','จับเรอ / ไล่ลม'],['hold','อุ้มกล่อม / ห่อตัว'],['skin','skin-to-skin'],['sleep','หลับไป'],['self','หยุดเอง']];
+const METHODLABEL=Object.fromEntries(METHODS);
+const FEED_METHODS=[['breast','เข้าเต้า'],['bottle','ป้อนขวด'],['cup','ป้อนแก้ว / ช้อน']];
+const FEED_SIDES=[['L','ซ้าย'],['R','ขวา'],['both','ทั้งสองข้าง']];
+const MILKS=[['breast','นมแม่'],['formula','นมผง'],['mixed','นมแม่ + นมผง']];
+const MILKLABEL=Object.fromEntries(MILKS),SIDELABEL=Object.fromEntries(FEED_SIDES);
+const CAUSE={
+ hunger:{t:'หิว',col:'var(--c-hunger)',steps:['เข้าเต้าเลยตอนนี้ ไม่ต้องรอให้ร้องหนักขึ้น','ถ้าน้องหงุดหงิดกับเต้า ให้ปั่นจี๊ด 1–2 นาทีจนน้ำนมพุ่งก่อน แล้วค่อยเข้าเต้า','ถ้าร้องหนักจนอมเต้าไม่ได้ กล่อมให้สงบก่อน หรือป้อนนมปั๊ม 10–20 ml แล้วค่อยเปลี่ยนมาเต้า','ลองท่าเอนหลัง (laid-back) และบีบเต้าช่วยเมื่อเสียงกลืนเบาลง']},
+ tired:{t:'ง่วง / เหนื่อย',col:'var(--c-tired)',steps:['ลดแสงและเสียงรอบตัว หยุดตบหลังหรือกระตุ้นเพิ่ม','ห่อตัวให้กระชับ อุ้มแนบอก โยกช้าๆ และทำเสียง “ชู่ว์” หรือเปิด white noise','ให้ดูดเต้าเพื่อปลอบสั้นๆ ได้','วางนอนหงายเมื่อหลับลึกแล้ว (แขนตก ปล่อยมือ) ราว 10–15 นาที']},
+ gas:{t:'ลมในท้อง / ไม่สบายท้อง',col:'var(--c-gas)',steps:['อุ้มตัวตั้งตรง 20–30 นาที อย่าเพิ่งวางนอนราบ','จับเรอท่านั่งบนตัก ประคองคาง ลูบหลังจากล่างขึ้นบน (ถ้าพาดบ่าแล้วน้องดันตัวสู้ ให้เปลี่ยนท่า)','อุ้มท่าคว่ำบนแขน (tiger in the tree) แล้วโยกช้าๆ','ปั่นจักรยานขาและนวดท้องตามเข็มนาฬิกา','มื้อขวดถัดไป ลดเหลือ 60–75 ml ใช้จุกไหลช้า และจับเรอทุก 30 ml']},
+ comfort:{t:'ไม่สบายตัว',col:'var(--c-comfort)',steps:['เปลี่ยนผ้าอ้อม','จับต้นคอหรือหลังดูว่าร้อนหรือเย็นไป แล้วปรับเสื้อผ้าหรือผ้าห่อ','ตรวจป้ายเสื้อ ยางยืดรัด หรือเส้นผมพันนิ้วมือนิ้วเท้า']},
+ soothe:{t:'ต้องการการปลอบ',col:'var(--c-soothe)',steps:['พาไปที่เงียบ แสงสลัว','ห่อตัว อุ้มแนบอก ทำเสียง “ชู่ว์” และโยกเบาๆ','ทำ skin-to-skin กับพ่อหรือแม่','ให้ดูดเต้าเพื่อปลอบได้ ถ้าไม่ได้ทำให้แม่เจ็บ']}
+};
+const CAUSE_ORDER=['hunger','tired','gas','comfort','soothe'];
+
+/* ---------------- helpers ---------------- */
+function fmtDur(min){if(min==null)return'–';if(min<1)return'ไม่ถึง 1 นาที';const h=Math.floor(min/60),m=Math.round(min%60);return(h?h+' ชม. ':'')+(m||!h?m+' นาที':'')}
+function hhmm(ms){const d=new Date(ms);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function hhmmss(ms){return hhmm(ms)+':'+String(new Date(ms).getSeconds()).padStart(2,'0')}
+function fmtDate(ms){return new Date(ms).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}
+function fmtDT(ms){return fmtDate(ms)+' '+hhmmss(ms)}
+function localInput(ms){const d=new Date(ms),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())}
+function dateInput(ms){return localInput(ms).slice(0,10)}
+function dayLabel(ms){const d=new Date(ms),t=new Date();t.setHours(0,0,0,0);const dd=new Date(d);dd.setHours(0,0,0,0);const diff=(t-dd)/86400000;return diff===0?'วันนี้':diff===1?'เมื่อวาน':d.toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'})}
+function median(a){a=a.filter(v=>v!=null);if(!a.length)return null;const b=[...a].sort((p,q)=>p-q),h=b.length>>1;return b.length%2?b[h]:(b[h-1]+b[h])/2}
+function toast(t){const el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>el.hidden=true,2600)}
+function feedBefore(ts){return feeds.find(f=>f.ts<=ts)||null}
+function lastFeedMs(e){if(e.lastFeedMs!=null)return e.lastFeedMs;const f=feedBefore(e.ts);return f?f.ts:null}
+function feedText(f){
+  if(f.method==='breast')return 'เข้าเต้า'+(f.side?SIDELABEL[f.side]:'')+(f.minutes?' '+f.minutes+' นาที':'');
+  return (f.method==='cup'?'แก้ว/ช้อน ':'ขวด ')+(MILKLABEL[f.milk]||'')+(f.ml?' '+f.ml+' ml':'');
+}
+function isBottleLike(f){return f&&(f.method==='bottle'||f.method==='cup')}
+
+/* ---------------- audio analysis ---------------- */
+async function analyzeBuffer(arrayBuf){
+  const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();
+  const ab=await new Promise((res,rej)=>{const p=ac.decodeAudioData(arrayBuf,res,rej);if(p&&p.then)p.then(res,rej);});
+  try{ac.close()}catch(e){}
+  const n=ab.length,sr0=ab.sampleRate,chs=ab.numberOfChannels;const x=new Float32Array(n);
+  for(let c=0;c<chs;c++){const d=ab.getChannelData(c);for(let i=0;i<n;i++)x[i]+=d[i]/chs;}
+  const f=Math.max(1,Math.floor(sr0/16000)),sr=sr0/f,m=Math.floor(n/f),y=new Float32Array(m);
+  for(let i=0;i<m;i++){let s=0;for(let j=0;j<f;j++)s+=x[i*f+j];y[i]=s/f;}
+  const hop=Math.round(sr*0.05),N=Math.floor(m/hop),dbv=new Float32Array(N);
+  for(let i=0;i<N;i++){let s=0;for(let j=0;j<hop;j++){const v=y[i*hop+j];s+=v*v;}dbv[i]=20*Math.log10(Math.sqrt(s/hop)+1e-9);}
+  const sorted=[...dbv].sort((a,b)=>a-b);const noise=sorted[Math.floor(.1*N)]??-60,peak=sorted[N-1]??0,thr=noise+15;
+  const act=Array.from(dbv,v=>v>thr);
+  const segs=[];let s=null;act.forEach((a,i)=>{if(a&&s===null)s=i;if(!a&&s!==null){segs.push([s,i]);s=null}});if(s!==null)segs.push([s,N]);
+  const mg=[];segs.forEach(g=>{if(mg.length&&g[0]-mg[mg.length-1][1]<=6)mg[mg.length-1][1]=g[1];else mg.push(g)});
+  const bouts=mg.filter(g=>g[1]-g[0]>=4);
+  const L=bouts.map(g=>(g[1]-g[0])*.05),P=bouts.slice(1).map((g,i)=>(g[0]-bouts[i][1])*.05);
+  const pct=(a,q)=>{if(!a.length)return null;const b=[...a].sort((p,q2)=>p-q2);return b[Math.min(b.length-1,Math.floor(q*b.length))]};
+  const fl=Math.round(sr*.04),lo=Math.floor(sr/1200),hi=Math.ceil(sr/200),f0=[];let edge=0;
+  for(let i=0;i<N;i++){if(!act[i])continue;const o=i*hop;if(o+fl+hi>m)break;
+    let mean=0;for(let j=0;j<fl;j++)mean+=y[o+j];mean/=fl;let r0=0;for(let j=0;j<fl;j++){const v=y[o+j]-mean;r0+=v*v}if(r0<=0)continue;
+    let best=0,bk=0;for(let k=lo;k<=hi;k++){let r=0;for(let j=0;j<fl;j++)r+=(y[o+j]-mean)*(y[o+j+k]-mean);if(r>best){best=r;bk=k}}
+    if(bk&&best/r0>.5){f0.push(sr/bk);if(bk<=lo+1)edge++;}}
+  const cryT=L.reduce((a,b)=>a+b,0),dur=m/sr,half=Math.floor(N/2);
+  const a1=act.slice(0,half).filter(Boolean).length/Math.max(1,half),a2=act.slice(half).filter(Boolean).length/Math.max(1,N-half);
+  const bins=60,env=[];for(let b=0;b<bins;b++){const s0=Math.floor(b*N/bins),s1=Math.max(s0+1,Math.floor((b+1)*N/bins));let mx=-200;for(let i=s0;i<s1&&i<N;i++)mx=Math.max(mx,dbv[i]);env.push(Math.round(Math.max(0,Math.min(1,(mx-noise)/Math.max(1,peak-noise)))*100)/100)}
+  const r2=v=>v==null?null:Math.round(v*100)/100;
+  // pitch is unreliable when most estimates sit at the search limit (patting, hiccups, clicks)
+  const pitchOk=f0.length>=10&&edge/f0.length<0.4;
+  return{dur:r2(dur),cryPct:Math.round(100*cryT/Math.max(dur,0.1)),bouts:bouts.length,boutMed:r2(median(L)),boutMax:r2(L.length?Math.max(...L):null),pauseMed:r2(median(P)),
+    f0Med:pitchOk?Math.round(median(f0)):null,f0P90:pitchOk?Math.round(pct(f0,.9)):null,highPct:pitchOk?Math.round(100*f0.filter(v=>v>800).length/f0.length):null,
+    peakDb:Math.round(peak*10)/10,trend:a2>a1*1.3?'up':(a2<a1/1.3?'down':'flat'),env};
+}
+function clipPattern(c){
+  if(c.cryPct<15)return{k:'light',t:'งอแงเบาๆ ร้องน้อย'};
+  if(c.cryPct>=60||(c.boutMed||0)>=2.5||(c.boutMax||0)>=6)return{k:'continuous',t:'ร้องต่อเนื่อง ค่อนข้างหนัก'};
+  if(c.cryPct<25&&(c.pauseMed||0)>1.2)return{k:'settling',t:'ร้องห่างลง เริ่มสงบ'};
+  return{k:'rhythmic',t:'ร้องสั้นเป็นจังหวะแล้วหยุด'};
+}
+const TREND={up:'ร้องถี่ขึ้น',down:'ร้องห่างลง',flat:'คงที่'};
+function envSvg(env){const w=300,h=36,bw=w/Math.max(1,env.length);return '<svg class="env" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="none" aria-hidden="true">'+env.map((v,i)=>{const bh=Math.max(1,v*(h-2));return '<rect x="'+(i*bw+.5).toFixed(1)+'" y="'+(h-bh).toFixed(1)+'" width="'+Math.max(.5,bw-1).toFixed(1)+'" height="'+bh.toFixed(1)+'" rx="1" fill="var(--accent)" opacity="'+(.35+.65*v).toFixed(2)+'"/>'}).join('')+'</svg>'}
+function clipHtml(c,i,entryId){
+  const p=clipPattern(c);
+  return '<div class="clip"><div class="top"><span><b>'+fmtDT(c.at||0)+'</b><br>'+esc(p.t)+'</span>'+(c.audioKey?'<button type="button" class="chip" data-play="'+esc(c.audioKey)+'">ฟัง</button>':'')+'</div>'+envSvg(c.env||[])+
+  '<div class="metrics"><div><span>ความยาว</span><b>'+c.dur+' วิ</b></div><div><span>เวลาที่ร้อง</span><b>'+c.cryPct+'%</b></div><div><span>ร้องต่อช่วง</span><b>'+(c.boutMed??'–')+' วิ</b></div><div><span>หยุดระหว่างร้อง</span><b>'+(c.pauseMed??'–')+' วิ</b></div><div><span>ระดับเสียง</span><b>'+(c.f0Med?c.f0Med+' Hz':'–')+'</b></div><div><span>เสียงแหลม >800Hz</span><b>'+(c.highPct!=null?c.highPct+'%':'–')+'</b></div></div></div>';
+}
+
+/* ---------------- scoring ---------------- */
+function assess(e,opts){
+  const s=new Set(e.symptoms||[]),sc={hunger:0,tired:0,gas:0,comfort:0,soothe:0},why={hunger:[],tired:[],gas:[],comfort:[],soothe:[]};
+  const add=(k,n,r)=>{sc[k]+=n;if(r&&n>0&&!why[k].includes(r))why[k].push(r)};
+  if(s.has('rooting'))add('hunger',3,'อ้าปาก หันหาเต้า');
+  if(s.has('suckHand'))add('hunger',3,'ดูดมือ');
+  if(s.has('lipSmack'))add('hunger',2,'ขยับปาก');
+  const lf=lastFeedMs(e);const mins=lf!=null?Math.round((e.ts-lf)/60000):null;let cluster=false;
+  const f=feedBefore(e.ts);const bigBottle=isBottleLike(f)&&f.ml>=85&&mins!=null&&mins<90;
+  if(mins!=null){
+    if(mins>=150)add('hunger',4,'กินล่าสุด '+fmtDur(mins)+'ก่อน');
+    else if(mins>=105)add('hunger',3,'กินล่าสุด '+fmtDur(mins)+'ก่อน');
+    else if(mins>=60)add('hunger',1,'กินล่าสุด '+fmtDur(mins)+'ก่อน');
+    else{add('gas',1,'เพิ่งกินไม่ถึง 1 ชม.');add('soothe',1,'เพิ่งกินไม่ถึง 1 ชม.');if(s.has('rooting')||s.has('suckHand'))cluster=true;}
+  }
+  if(bigBottle)add('gas',2,'มื้อขวดล่าสุด '+f.ml+' ml ค่อนข้างมาก');
+  const awake=e.wokeAt?Math.round((e.ts-e.wokeAt)/60000):null;
+  if(e.state==='woke')add('hunger',1,'เพิ่งตื่นนอน');
+  if(e.state==='afterFeed')add('gas',2,'ร้องหลังกินเสร็จ');
+  if(e.state==='awakeLong')add('tired',3,'ตื่นอยู่นานแล้ว');
+  {const aw=awakeMinAt(e.ts),dd=ageDay(e.ts);if(aw!=null&&dd!=null){const ww=wakeWin(dd);if(aw>ww[1])add('tired',3,'ตื่นมาแล้ว '+fmtDur(aw)+' เกินช่วงที่เหมาะ ('+ww[0]+'–'+ww[1]+' นาที)');else if(aw>=ww[0])add('tired',1,'ตื่นมาแล้ว '+fmtDur(aw)+' เข้าช่วงง่วง');}}
+  if(s.has('yawn'))add('tired',3,'หาว ขยี้ตา');
+  if(s.has('stare')){add('tired',1,'จ้องเหม่อ');add('soothe',2,'หันหน้าหนี');}
+  if(s.has('jerky')){add('tired',1,'ผวา');add('soothe',1,'ผวา');}
+  if(s.has('restless')){add('hunger',1,'กระวนกระวาย');add('gas',1,'บิดตัว');}
+  if(s.has('arms')){add('hunger',1,'แขนป่าย');add('soothe',1,'แขนป่าย (startle reflex)');}
+  if(s.has('fists'))add('hunger',1,'กำมือแน่น');
+  if(s.has('legsDrawn'))add('gas',3,'ขางอเกร็งเข้าหาท้อง');
+  if(s.has('arch'))add('gas',2,'แอ่นหลัง ชันคอสู้');
+  if(s.has('redFace'))add('gas',1,'หน้าแดง');
+  if(s.has('gas'))add('gas',3,'ผายลม ท้องแข็ง');
+  if(s.has('spit'))add('gas',1,'แหวะนม');
+  if(s.has('hiccup'))add('gas',1,'สะอึก');
+  if(s.has('legsRelaxed'))sc.gas=Math.max(0,sc.gas-1);
+  if(s.has('sweaty'))add('comfort',3,'เหงื่อออก');
+  if(e.diaper==='not')add('comfort',3,'ยังไม่ได้เปลี่ยนผ้าอ้อม');
+  if(e.diaper==='unknown')add('comfort',1,'ไม่แน่ใจเรื่องผ้าอ้อม');
+  // episode length: crying spread over >30 min suggests overtiredness
+  const clips=e.clips||[];
+  if(clips.length>1){const span=Math.round(((clips[clips.length-1].at||e.ts)-(clips[0].at||e.ts))/60000);if(span>=25)add('tired',2,'ร้องเป็นช่วงๆ มา '+span+' นาที เริ่มง่วงเกิน');}
+  let audioWarn=false;
+  clips.forEach(c=>{const p=clipPattern(c);if(p.k==='rhythmic')add('hunger',1,'เสียงร้องเป็นจังหวะ');if(p.k==='continuous'){add('gas',1,'เสียงร้องต่อเนื่อง');add('soothe',1,'เสียงร้องต่อเนื่อง');if((c.highPct||0)>30)audioWarn=true;}if(p.k==='settling')add('tired',1,'ร้องห่างลง');});
+  const red=[...s].filter(k=>REDSET.has(k));
+  // rule scores -> probabilities
+  const mxs=Math.max(...CAUSE_ORDER.map(k=>sc[k]));const ex=CAUSE_ORDER.map(k=>Math.exp((sc[k]-mxs)/2.5));const se=ex.reduce((x,y)=>x+y,0);
+  const pRule={};CAUSE_ORDER.forEach((k,i)=>pRule[k]=ex[i]/se);
+  const ruleTop=mxs>=2?CAUSE_ORDER.slice().sort((x,y)=>sc[y]-sc[x])[0]:null;
+  // learned layer from this baby's own resolved events
+  const L=opts&&opts.noLearn?{ready:false,n:0}:learn(e,opts&&opts.beforeTs);
+  const w=L.ready?L.w:0;
+  const p={};CAUSE_ORDER.forEach(k=>p[k]=(1-w)*pRule[k]+w*(L.cause?L.cause[k]:0));
+  const ranked=CAUSE_ORDER.map(k=>[k,p[k]]).sort((x,y)=>y[1]-x[1]);
+  const top=(mxs>=2||w>=0.2)?ranked[0][0]:null;
+  const gap=ranked[0][1]-ranked[1][1];
+  const conf=!top?'low':(gap>=0.25?'high':(gap>=0.1?'mid':'low'));
+  return{sc,why,ranked,top,conf,red,cluster,audioWarn,mins,ruleTop,L,w};
+}
+
+/* ---------------- learning from this baby's own data ----------------
+   Label = the method that finally calmed the baby (mapped to a cause).
+   Features = symptoms, context, feed gap, time of day, audio pattern.
+   Model = similarity-weighted nearest neighbours, blended with the rule
+   scores; the blend weight grows with the number of resolved events. */
+const METHOD_CAUSE={breast:'hunger',bottle:'hunger',burp:'gas',diaper:'comfort',sleep:'tired',hold:'soothe',skin:'soothe'};
+const MIN_LEARN=5;
+function gapBucket(m){if(m==null)return'unk';if(m<30)return'0-30';if(m<60)return'30-60';if(m<120)return'60-120';if(m<180)return'120-180';return'180+';}
+function hourBucket(ts){const h=new Date(ts).getHours();return h<6?'night':h<12?'morning':h<18?'afternoon':'evening';}
+const _fcache=new Map();
+function features(e){
+  const key=e.id+'|'+(e.symptoms||[]).join(',')+'|'+e.state+'|'+e.diaper+'|'+(e.clips||[]).length+'|'+feeds.length+'|'+sleeps.length+'|'+(sleeps[0]?(sleeps[0].end||0)+(sleeps[0].start||0):0);
+  if(_fcache.has(key))return _fcache.get(key);
+  const F={};(e.symptoms||[]).forEach(k=>{if(!REDSET.has(k))F['sym:'+k]=1});
+  if(e.state)F['state:'+e.state]=1;if(e.diaper)F['diaper:'+e.diaper]=1;
+  const lf=lastFeedMs(e);const m=lf!=null?(e.ts-lf)/60000:null;F['gap:'+gapBucket(m)]=1;
+  const f=feedBefore(e.ts);
+  if(isBottleLike(f)&&f.ml>=85&&m!=null&&m<90)F['bigbottle']=1;
+  if(f&&f.method==='breast'&&m!=null&&m<90)F['afterbreast']=1;
+  F['hour:'+hourBucket(e.ts)]=1;
+  {const aw=awakeMinAt(e.ts),dd=ageDay(e.ts);if(aw!=null&&dd!=null){const ww=wakeWin(dd);F['awake:'+(aw>ww[1]?'over':aw>=ww[0]?'near':'ok')]=1;}}
+  const clips=e.clips||[];
+  if(clips.length){const c=clips[0];F['a:'+clipPattern(c).k]=1;if((c.highPct||0)>25)F['a:high']=1;if((c.boutMax||0)>=5)F['a:longbout']=1;
+    if(clips.length>1&&((clips[clips.length-1].at||0)-(clips[0].at||0))/60000>=25)F['a:longepisode']=1;}
+  _fcache.set(key,F);return F;
+}
+function fw(k){return k.startsWith('sym:')?1:(k.startsWith('a:')||k.startsWith('gap:')||k==='bigbottle'||k==='afterbreast')?0.8:0.5}
+function sim(A,B){let inter=0,uni=0;for(const k of new Set([...Object.keys(A),...Object.keys(B)])){const w=fw(k);uni+=w;if(A[k]&&B[k])inter+=w;}return uni?inter/uni:0}
+function labelled(x){return x.resolution&&METHOD_CAUSE[x.resolution.method]}
+function learn(e,beforeTs){
+  const train=entries.filter(x=>x.id!==e.id&&labelled(x)&&(beforeTs==null||x.ts<beforeTs));const n=train.length;
+  if(n<MIN_LEARN)return{n,ready:false};
+  const fe=features(e);
+  const nb=train.map(x=>({x,s:sim(fe,features(x))})).filter(o=>o.s>=0.2).sort((a,b)=>b.s-a.s).slice(0,9);
+  const meth={};const M=m=>(meth[m]=meth[m]||{w:0,worked:0,failed:0,mins:[]});
+  nb.forEach(({x,s})=>{const m=x.resolution.method;const r=M(m);r.w+=s;r.worked++;if(x.resolution.minutes!=null)r.mins.push(x.resolution.minutes);
+    (x.tried||[]).forEach(t=>{if(t!==m&&METHOD_CAUSE[t]){const q=M(t);q.failed++;q.w-=s*0.5;}});});
+  const cause={hunger:0,tired:0,gas:0,comfort:0,soothe:0};let tot=0;
+  Object.entries(meth).forEach(([m,v])=>{if(v.w>0){cause[METHOD_CAUSE[m]]+=v.w;tot+=v.w;}});
+  if(tot>0)Object.keys(cause).forEach(k=>cause[k]/=tot);
+  const methods=Object.entries(meth).filter(([,v])=>v.worked>0).map(([m,v])=>({m,worked:v.worked,failed:v.failed,rate:v.worked/(v.worked+v.failed),mins:median(v.mins)}))
+    .sort((a,b)=>(b.rate*Math.log2(1+b.worked))-(a.rate*Math.log2(1+a.worked))||((a.mins??99)-(b.mins??99)));
+  const meanSim=nb.length?nb.reduce((t,o)=>t+o.s,0)/nb.length:0;
+  const w=tot>0?Math.min(0.85,(n/(n+12))*Math.min(1,meanSim*1.6)):0;
+  return{n,ready:true,neighbors:nb.length,cause,methods,w,meanSim};
+}
+const CONF={high:'ค่อนข้างชัด',mid:'พอเห็นแนวโน้ม',low:'ยังไม่ชัด'};
+function resultHtml(a){
+  let h='';
+  if(a.red.length)h+='<div class="alert"><strong>พบสัญญาณอันตราย: '+a.red.map(k=>esc(SYMLABEL[k])).join(', ')+'</strong><span>พาน้องไปพบแพทย์หรือห้องฉุกเฉินทันที ทารกอายุต่ำกว่า 3 เดือนที่มีไข้ ≥ 38°C ต้องพบแพทย์ทุกกรณี</span></div>';
+  if(a.audioWarn)h+='<div class="alert"><strong>เสียงร้องยาวและแหลมสูงหลายช่วง</strong><span>ถ้าเสียงต่างจากที่เคยได้ยิน หรือปลอบอย่างไรก็ไม่หยุด ให้ปรึกษาแพทย์</span></div>';
+  h+='<div class="row" style="justify-content:space-between"><h3>น่าจะเป็น</h3><span class="status">'+CONF[a.conf]+'</span></div>';
+  h+='<div class="bars">'+a.ranked.map(([k,v])=>'<div class="bar"><span>'+CAUSE[k].t+'</span><div class="tr"><div class="fl" style="width:'+Math.round(100*v)+'%;background:'+CAUSE[k].col+'"></div></div><span class="n">'+Math.round(100*v)+'%</span></div>').join('')+'</div>';
+  const nick=esc(baby?baby.nick:'น้อง');
+  if(a.L&&a.L.ready)h+='<p class="hint">ใช้ข้อมูลของ'+nick+' '+Math.round(100*a.w)+'% · แนวทางทั่วไป '+Math.round(100*(1-a.w))+'% (เรียนรู้จาก '+a.L.n+' เหตุการณ์ที่รู้ว่าสงบด้วยวิธีไหน)</p>';
+  else if(a.L)h+='<p class="hint">ตอนนี้ใช้แนวทางทั่วไป แอปจะเริ่มเรียนรู้จากข้อมูลของ'+nick+'เมื่อมีเหตุการณ์ที่บันทึกวิธีที่ได้ผลครบ '+MIN_LEARN+' ครั้ง (มีแล้ว '+a.L.n+')</p>';
+  if(a.L&&a.L.ready&&a.L.methods.length){
+    h+='<div class="learnbox"><h3>ครั้งที่คล้ายกันของ'+nick+' ('+a.L.neighbors+' ครั้ง) วิธีที่ได้ผล</h3><ol class="steps">'+a.L.methods.slice(0,3).map(m=>'<li><b>'+esc(METHODLABEL[m.m])+'</b> ได้ผล '+m.worked+'/'+(m.worked+m.failed)+' ครั้ง'+(m.mins!=null?' · สงบในราว '+Math.round(m.mins)+' นาที':'')+'</li>').join('')+'</ol></div>';
+  }
+  if(!a.top)return h+'<p class="hint">แตะอาการที่เห็นเพิ่ม หรือบันทึกการกิน เพื่อให้ประเมินได้ชัดขึ้น</p>';
+  const c=CAUSE[a.top];
+  h+='<div><span class="pill" style="background:'+c.col+'">'+c.t+'</span></div>';
+  if(a.why[a.top].length)h+='<ul class="why">'+a.why[a.top].map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>';
+  h+='<h3>ลองทำตามลำดับ</h3><ol class="steps">'+c.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol>';
+  if(a.cluster)h+='<p class="hint">เพิ่งกินไม่ถึงชั่วโมงแต่ยังมีสัญญาณหิว ช่วงอายุ 3–6 สัปดาห์มักเป็น cluster feeding ให้เข้าเต้าได้อีก</p>';
+  const second=a.ranked[1];if(second[1]>=0.2&&a.conf!=='high')h+='<p class="hint">ถ้ายังไม่หยุด ลองแนวทาง “'+CAUSE[second[0]].t+'” ต่อ</p>';
+  return h;
+}
+
+/* ---------------- chips ---------------- */
+function chipGroup(el,opts,isSel,onTap){
+  el.innerHTML='';
+  opts.forEach(([k,l])=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=l;b.dataset.k=k;b.setAttribute('aria-pressed',String(isSel(k)));
+    b.onclick=()=>{onTap(k);[...el.children].forEach(c=>c.setAttribute('aria-pressed',String(isSel(c.dataset.k))))};el.appendChild(b);});
+}
+
+/* ---------------- episode (open event) ---------------- */
+function openEpisode(){const e=entries[0];if(!e||e.closedAt)return null;if(Date.now()-e.ts>3*3600000)return null;return e;}
+async function saveEntry(e){await put('entries',e);const i=entries.findIndex(x=>x.id===e.id);if(i>=0)entries[i]=e;else{entries.unshift(e);entries.sort((a,b)=>b.ts-a.ts);}}
+function renderEpisode(){
+  const box=$('#episode');const e=openEpisode();
+  if(!e){box.innerHTML='<div class="card"><h2>ยังไม่มีเหตุการณ์ที่เปิดอยู่</h2><p class="hint">ตอนน้องร้อง กดปุ่มอัดเสียงด้านบนได้เลย แอปจะอัด 60 วินาทีแล้ววิเคราะห์ให้อัตโนมัติ จากนั้นแตะอาการที่เห็นเพิ่ม ผลประเมินจะอัปเดตทันที</p></div>';return;}
+  const a=assess(e);const lf=lastFeedMs(e);const f=feedBefore(e.ts);
+  box.innerHTML=
+   '<div class="card"><div class="row" style="justify-content:space-between"><h2>เหตุการณ์ '+hhmm(e.ts)+'</h2><span class="hint" style="width:100%">'+fmtDT(e.ts)+'</span><span class="status">'+(lf!=null?'หลังกิน '+fmtDur(Math.round((e.ts-lf)/60000))+(f?' ('+esc(feedText(f))+')':''):'ยังไม่มีบันทึกการกิน')+'</span></div>'+
+     '<div class="block" id="ep-clips" style="display:flex;flex-direction:column;gap:8px">'+(e.clips||[]).map((c,i)=>clipHtml(c,i,e.id)).join('')+'</div>'+
+     (e.clips&&e.clips.length?'<p class="hint">อัดอีกครั้งภายใน '+EPISODE_JOIN_MIN+' นาที จะรวมเข้าเหตุการณ์นี้</p>':'')+
+   '</div>'+
+   '<div class="card" id="ep-result">'+resultHtml(a)+'</div>'+
+   '<div class="card"><h2>อาการที่เห็น</h2><div id="ep-sym" style="display:flex;flex-direction:column;gap:12px"></div></div>'+
+   '<div class="card"><h2>บริบท</h2><div class="grp"><span class="gt">ก่อนร้อง น้องกำลัง</span><div class="chips" id="ep-state"></div></div><div class="grp"><span class="gt">ผ้าอ้อม</span><div class="chips" id="ep-diaper"></div></div>'+
+     '<div class="grp"><span class="gt">บันทึกเพิ่ม</span><textarea id="ep-note" placeholder="เช่น ทะเลาะกับเต้า อึเขียว">'+esc(e.note||'')+'</textarea></div></div>'+
+   '<div class="card"><h2>ลองแล้ว แต่ยังไม่หยุด</h2><div class="chips" id="ep-tried"></div><p class="hint">แตะวิธีที่ลองแล้วไม่ได้ผล ข้อมูลนี้ช่วยให้แอปรู้ว่าวิธีไหนไม่เหมาะกับอาการแบบนี้</p></div>'+
+   '<div class="card"><h2>น้องสงบแล้ว ด้วยวิธีไหน</h2><div class="chips" id="ep-method"></div><p class="hint">แตะวิธีที่ได้ผล แอปจะปิดเหตุการณ์และนับเวลาให้อัตโนมัติ</p><div class="row"><button class="btn ghost" id="ep-del" type="button">ลบเหตุการณ์นี้</button></div></div>';
+  const symBox=$('#ep-sym');
+  SYM.forEach(g=>{const d=document.createElement('div');d.className='grp'+(g.red?' red':'');d.innerHTML='<span class="gt">'+g.g+'</span><div class="chips'+(g.red?' red':'')+'"></div>';symBox.appendChild(d);
+    chipGroup(d.querySelector('.chips'),g.items,k=>(e.symptoms||[]).includes(k),async k=>{const s=new Set(e.symptoms||[]);s.has(k)?s.delete(k):s.add(k);e.symptoms=[...s];await saveEntry(e);refreshResult(e);});});
+  chipGroup($('#ep-state'),STATES,k=>e.state===k,async k=>{e.state=e.state===k?null:k;await saveEntry(e);refreshResult(e);});
+  chipGroup($('#ep-diaper'),DIAPERS,k=>e.diaper===k,async k=>{e.diaper=e.diaper===k?null:k;await saveEntry(e);refreshResult(e);});
+  chipGroup($('#ep-tried'),METHODS.filter(m=>m[0]!=='self'),k=>(e.tried||[]).includes(k),async k=>{const t=new Set(e.tried||[]);t.has(k)?t.delete(k):t.add(k);e.tried=[...t];await saveEntry(e);});
+  chipGroup($('#ep-method'),METHODS,()=>false,async k=>{e.resolution={method:k,minutes:Math.max(0,Math.round((Date.now()-e.ts)/60000))};e.closedAt=Date.now();await saveEntry(e);toast('ปิดเหตุการณ์แล้ว สงบใน '+fmtDur(e.resolution.minutes));renderAll();});
+  let nt;$('#ep-note').addEventListener('input',ev=>{clearTimeout(nt);nt=setTimeout(async()=>{e.note=ev.target.value.trim();await saveEntry(e);},600)});
+  const delBtn=$('#ep-del');let armed=false;delBtn.onclick=async()=>{if(!armed){armed=true;delBtn.textContent='แตะอีกครั้งเพื่อยืนยัน';delBtn.className='btn danger';return;}await deleteEntry(e);renderAll();};
+  bindPlay(box);
+}
+function refreshResult(e){const r=$('#ep-result');if(r)r.innerHTML=resultHtml(assess(e));}
+async function deleteEntry(e){for(const c of e.clips||[])if(c.audioKey)await del('audio',c.audioKey);await del('entries',e.id);entries=entries.filter(x=>x.id!==e.id);}
+let player=null;
+function bindPlay(root){root.querySelectorAll('[data-play]').forEach(b=>b.onclick=async()=>{const blob=await getOne('audio',b.dataset.play);if(!blob){toast('ไม่พบไฟล์เสียง');return;}if(player){player.pause();URL.revokeObjectURL(player.src);}player=new Audio(URL.createObjectURL(blob));player.play().catch(()=>toast('เล่นเสียงไม่ได้'));})}
+
+/* ---------------- recording ---------------- */
+let rec=null;
+async function startRec(){
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(err){toast('เปิดไมค์ไม่ได้ กดอนุญาตไมโครโฟนในการตั้งค่าของมือถือ');return;}
+  const mime=(IS_IOS?['audio/mp4','audio/webm;codecs=opus','audio/webm']:['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg']).find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||'';
+  const mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);const chunks=[];
+  mr.ondataavailable=ev=>{if(ev.data&&ev.data.size)chunks.push(ev.data)};
+  const AC=window.AudioContext||window.webkitAudioContext;const ac=new AC();if(ac.state!=='running')ac.resume().catch(()=>{});const src=ac.createMediaStreamSource(stream);const an=ac.createAnalyser();an.fftSize=1024;src.connect(an);const buf=new Float32Array(an.fftSize);
+  let wake=null;try{wake=await navigator.wakeLock?.request('screen')}catch(e){}
+  const t0=Date.now();let cryFrames=0,frames=0,raf;
+  const btn=$('#rec');btn.classList.add('on');$('#rec-label').textContent='หยุด';
+  const tick=()=>{an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;const db=20*Math.log10(Math.sqrt(s/buf.length)+1e-9);
+    const lvl=Math.max(0,Math.min(1,(db+60)/50));btn.style.setProperty('--lvl',lvl.toFixed(2));frames++;if(db>-38)cryFrames++;
+    const sec=(Date.now()-t0)/1000;$('#rec-sub').textContent=Math.floor(sec)+' / '+MAX_REC_SEC+' วิ';
+    $('#live').textContent='เริ่มอัด '+hhmmss(t0)+' · เสียงดังพอ '+Math.round(100*cryFrames/frames)+'%';
+    if(sec>=MAX_REC_SEC){stopRec();}};
+  // interval (not rAF) so the timer and the 60 s auto-stop keep running if the screen dims
+  raf=setInterval(tick,100);const autoStop=setTimeout(()=>stopRec(),MAX_REC_SEC*1000+300);
+  rec={mr,stream,ac,wake,t0,stop:()=>{clearInterval(raf);clearTimeout(autoStop);}};
+  mr.onstop=async()=>{
+    rec.stop();stream.getTracks().forEach(t=>t.stop());try{ac.close()}catch(e){}try{wake&&wake.release()}catch(e){}
+    btn.classList.remove('on');btn.style.setProperty('--lvl',0);$('#rec-label').textContent='กำลังวิเคราะห์';$('#rec-sub').textContent='รอสักครู่';btn.disabled=true;
+    const blob=new Blob(chunks,{type:mr.mimeType||mime||'audio/webm'});
+    try{await ingestAudio(blob,t0);toast('บันทึกเสียงแล้ว '+fmtDT(t0));}catch(err){toast('วิเคราะห์เสียงไม่สำเร็จ ลองอัดใหม่');}
+    btn.disabled=false;$('#rec-label').textContent='อัดเสียงร้อง';$('#rec-sub').textContent='แตะเพื่อเริ่ม';$('#live').textContent='';rec=null;
+    renderAll();showTab('now');window.scrollTo({top:0,behavior:'smooth'});
+  };
+  mr.start(1000);
+}
+async function ingestAudio(blob,t0){
+  const feat=await analyzeBuffer(await blob.arrayBuffer());
+  const key='a_'+uid();await put('audio',blob,key);
+  const clip=Object.assign({at:t0,audioKey:key,mime:blob.type},feat);
+  let e=openEpisode();
+  if(e&&Math.abs(t0-e.ts)<=EPISODE_JOIN_MIN*60000){e.clips=[...(e.clips||[]),clip].sort((a,b)=>a.at-b.at);}
+  else{if(e&&t0>e.ts){e.closedAt=e.closedAt||t0;await saveEntry(e);}e={id:uid(),babyId:baby.id,ts:t0,symptoms:[],state:null,diaper:null,clips:[clip],note:'',resolution:null};if(t0<Date.now()-3*3600000)e.closedAt=t0;}
+  await saveEntry(e);
+}
+$('#audio-file').addEventListener('change',async ev=>{
+  const files=[...ev.target.files];ev.target.value='';if(!files.length)return;
+  for(const f of files){
+    // phone recorders stamp the file when recording ends; use that as the time
+    const t0=Math.max(0,(f.lastModified||Date.now()));
+    try{await ingestAudio(f,t0);toast('นำเข้า '+f.name+' · '+fmtDT(t0));}catch(err){toast('เปิดไฟล์ '+f.name+' ไม่ได้');}
+  }
+  renderAll();showTab('now');
+});
+function stopRec(){if(rec&&rec.mr.state!=='inactive')rec.mr.stop();}
+$('#rec').onclick=()=>{if(rec)stopRec();else startRec();};
+
+$('#q-new').onclick=async()=>{let e=openEpisode();if(e&&(Date.now()-e.ts)<=EPISODE_JOIN_MIN*60000){toast('มีเหตุการณ์ที่เปิดอยู่แล้ว แตะอาการด้านล่างได้เลย');document.getElementById('episode').scrollIntoView({behavior:'smooth'});return;}
+  if(e){e.closedAt=Date.now();await saveEntry(e);}
+  e={id:uid(),babyId:baby.id,ts:Date.now(),symptoms:[],state:null,diaper:null,clips:[],note:'',resolution:null};await saveEntry(e);renderAll();document.getElementById('episode').scrollIntoView({behavior:'smooth'});};
+
+/* ---------------- feeds ---------------- */
+let fsel=null;
+function openFeedSheet(){
+  const last=feeds[0];
+  const plan=baby&&baby.feedPlan;
+  fsel={method:last?last.method:(plan==='formula'?'bottle':'breast'),side:last&&last.side==='L'?'R':'L',milk:last&&last.milk?last.milk:(plan==='formula'?'formula':'breast'),
+        ml:last&&last.ml?last.ml:60,minutes:last&&last.minutes?last.minutes:15,at:Date.now()};
+  const upd=()=>{
+    const br=fsel.method==='breast';
+    $('#f-side-wrap').hidden=!br;$('#f-min-wrap').hidden=!br;$('#f-milk-wrap').hidden=br;$('#f-ml-wrap').hidden=br;
+    $('#ml-v').textContent=fsel.ml+' ml';$('#ml-oz').textContent='≈ '+(fsel.ml/29.57).toFixed(1)+' oz';$('#mn-v').textContent=fsel.minutes+' นาที';
+    $('#f-at').value=localInput(fsel.at);
+    [...$('#f-ml-preset').children].forEach(c=>c.setAttribute('aria-pressed',String(Number(c.dataset.k)===fsel.ml)));
+  };
+  chipGroup($('#f-method'),FEED_METHODS,k=>fsel.method===k,k=>{fsel.method=k;upd()});
+  chipGroup($('#f-side'),FEED_SIDES,k=>fsel.side===k,k=>{fsel.side=k});
+  chipGroup($('#f-milk'),MILKS,k=>fsel.milk===k,k=>{fsel.milk=k});
+  chipGroup($('#f-ml-preset'),[['30','30 ml (1 oz)'],['60','60 ml (2 oz)'],['90','90 ml (3 oz)'],['120','120 ml (4 oz)']],k=>fsel.ml===Number(k),k=>{fsel.ml=Number(k);upd()});
+  const when=[['0','ตอนนี้'],['10','10 นาทีก่อน'],['20','20 นาทีก่อน'],['30','30 นาทีก่อน'],['60','1 ชม.ก่อน']];let agoSel='0';
+  chipGroup($('#f-when'),when,k=>agoSel===k,k=>{agoSel=k;fsel.at=Date.now()-Number(k)*60000;upd()});
+  $('#f-at').onchange=ev=>{const v=new Date(ev.target.value).getTime();if(!isNaN(v)){fsel.at=v;agoSel='';[...$('#f-when').children].forEach(c=>c.setAttribute('aria-pressed','false'));}};
+  $('#ml-dn').onclick=()=>{fsel.ml=Math.max(5,fsel.ml-10);upd()};$('#ml-up').onclick=()=>{fsel.ml=Math.min(300,fsel.ml+10);upd()};
+  $('#mn-dn').onclick=()=>{fsel.minutes=Math.max(1,fsel.minutes-5);upd()};$('#mn-up').onclick=()=>{fsel.minutes=Math.min(90,fsel.minutes+5);upd()};
+  upd();$('#feed-sheet').hidden=false;
+}
+$('#q-feed').onclick=openFeedSheet;
+$('#f-cancel').onclick=()=>$('#feed-sheet').hidden=true;
+$('#feed-sheet').addEventListener('click',ev=>{if(ev.target.id==='feed-sheet')$('#feed-sheet').hidden=true});
+$('#f-save').onclick=async()=>{
+  const br=fsel.method==='breast';
+  const f={id:uid(),babyId:baby.id,ts:fsel.at,loggedAt:Date.now(),method:fsel.method,side:br?fsel.side:null,milk:br?'breast':fsel.milk,ml:br?null:fsel.ml,minutes:br?fsel.minutes:null};
+  await put('feeds',f);feeds.unshift(f);feeds.sort((a,b)=>b.ts-a.ts);$('#feed-sheet').hidden=true;toast('บันทึกการกินแล้ว · '+feedText(f));renderAll();};
+
+/* ---------------- header ---------------- */
+function renderHeader(){
+  $('#baby-name').textContent=baby&&baby.nick||'ยังไม่ได้ใส่ชื่อ';
+  if(baby&&baby.birth){const b=new Date(baby.birth+'T00:00:00').getTime();const days=Math.floor((Date.now()-b)/86400000);$('#age').textContent=days<0?'ยังไม่เกิด':days+' วัน ('+Math.floor(days/7)+' สัปดาห์ '+(days%7)+' วัน)';}else $('#age').textContent='ยังไม่ได้ใส่วันเกิด';
+  const f=feeds[0];$('#lastfeed').textContent=f?fmtDur(Math.round((Date.now()-f.ts)/60000))+'ก่อน · '+feedText(f):'ยังไม่มีบันทึก';
+}
+
+/* ---------------- history ---------------- */
+function renderHistory(){
+  const n=entries.length;const today=new Date();today.setHours(0,0,0,0);
+  const as=entries.map(e=>({e,a:assess(e)}));
+  const todayN=entries.filter(e=>e.ts>=today.getTime()).length;
+  const todayFeeds=feeds.filter(f=>f.ts>=today.getTime());const sumMl=m=>todayFeeds.filter(f=>isBottleLike(f)&&f.milk===m).reduce((s,f)=>s+(f.ml||0),0);const bmMl=sumMl('breast'),fmMl=sumMl('formula'),mxMl=sumMl('mixed'),brN=todayFeeds.filter(f=>f.method==='breast').length;
+  const resolved=entries.filter(e=>e.resolution&&e.resolution.minutes!=null).map(e=>e.resolution.minutes);
+  $('#tiles').innerHTML=[['ร้องวันนี้',todayN+' ครั้ง'],['กินวันนี้',todayFeeds.length+' มื้อ'],['นมแม่จากขวดวันนี้',bmMl+' ml'+(brN?' · เข้าเต้า '+brN+' ครั้ง':'')],['นมผงวันนี้',(fmMl+mxMl)+' ml'],['สงบภายใน (กลาง)',resolved.length?Math.round(median(resolved))+' นาที':'–'],['บันทึกทั้งหมด',n+' เหตุการณ์']]
+    .map(([k,v])=>'<div class="tile"><div class="k">'+k+'</div><div class="v">'+v+'</div></div>').join('');
+  const cc={};as.forEach(x=>{const k=x.a.top||'unknown';cc[k]=(cc[k]||0)+1});const cmax=Math.max(1,...Object.values(cc));
+  $('#cause-bars').innerHTML=n?[...CAUSE_ORDER,'unknown'].filter(k=>cc[k]).map(k=>'<div class="bar"><span>'+(k==='unknown'?'ยังไม่ชัด':CAUSE[k].t)+'</span><div class="tr"><div class="fl" style="width:'+Math.round(100*cc[k]/cmax)+'%;background:'+(k==='unknown'?'var(--muted)':CAUSE[k].col)+'"></div></div><span class="n">'+cc[k]+'</span></div>').join(''):'<p class="hint">ยังไม่มีบันทึก</p>';
+  const hrs=new Array(24).fill(0);entries.forEach(e=>hrs[new Date(e.ts).getHours()]++);const hmax=Math.max(1,...hrs);
+  const W=480,H=120,pl=4,pb=18,bw=(W-pl*2)/24;let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="จำนวนครั้งที่ร้องในแต่ละชั่วโมง">';
+  for(let i=0;i<24;i++){const bh=(H-pb-14)*hrs[i]/hmax;svg+='<rect x="'+(pl+i*bw+1).toFixed(1)+'" y="'+(H-pb-Math.max(1,bh)).toFixed(1)+'" width="'+(bw-2).toFixed(1)+'" height="'+Math.max(1,bh).toFixed(1)+'" rx="2" fill="'+(hrs[i]?'var(--accent)':'var(--line)')+'"/>';
+    if(hrs[i])svg+='<text x="'+(pl+i*bw+bw/2).toFixed(1)+'" y="'+(H-pb-bh-3).toFixed(1)+'" font-size="10" text-anchor="middle" fill="var(--muted)" font-family="IBM Plex Mono,monospace">'+hrs[i]+'</text>';
+    if(i%3===0)svg+='<text x="'+(pl+i*bw+bw/2).toFixed(1)+'" y="'+(H-4)+'" font-size="10" text-anchor="middle" fill="var(--muted)" font-family="IBM Plex Mono,monospace">'+String(i).padStart(2,'0')+'</text>';}
+  $('#hours').innerHTML=svg+'</svg>';
+  const mm={};entries.forEach(e=>{if(e.resolution&&e.resolution.method)(mm[e.resolution.method]=mm[e.resolution.method]||[]).push(e.resolution.minutes)});
+  const mk=Object.keys(mm);
+  if(!mk.length)$('#method-bars').innerHTML='<p class="hint">ยังไม่มีข้อมูล ปิดเหตุการณ์ด้วยวิธีที่ได้ผลในหน้า “ตอนนี้”</p>';
+  else{const rows=mk.map(k=>[k,median(mm[k]),mm[k].length]).sort((a,b)=>(a[1]??999)-(b[1]??999));const mx=Math.max(1,...rows.map(r=>r[1]||0));
+    $('#method-bars').innerHTML=rows.map(([k,v,c])=>'<div class="bar"><span>'+METHODLABEL[k]+' ×'+c+'</span><div class="tr"><div class="fl" style="width:'+(v==null?0:Math.max(4,Math.round(100*v/mx)))+'%;background:var(--ok)"></div></div><span class="n">'+(v==null?'–':Math.round(v))+'</span></div>').join('');}
+  // timeline (entries + feeds)
+  const items=[...entries.map(e=>({k:'e',ts:e.ts,e})),...feeds.map(f=>({k:'f',ts:f.ts,f})),...sleeps.filter(x=>x.start).map(z=>({k:'z',ts:z.start,z}))].sort((a,b)=>b.ts-a.ts);
+  let lastDay='',html='';
+  items.forEach(it=>{const dl=dayLabel(it.ts);if(dl!==lastDay){html+='<div class="daylabel">'+dl+'</div>';lastDay=dl;}
+    if(it.k==='z'){const z=it.z;html+='<div class="it"><span class="tm">'+hhmm(z.start)+'</span><div class="feedrow">นอน'+(z.end?' ถึง '+hhmm(z.end)+' · '+fmtDur(Math.round((z.end-z.start)/60000)):' · ยังหลับอยู่')+' <button class="chip" data-delsleep="'+z.id+'" type="button" style="margin-left:6px;padding:2px 10px;font-size:12px">ลบ</button></div></div>';return;}
+    if(it.k==='f'){html+='<div class="it"><span class="tm">'+hhmm(it.ts)+'</span><div class="feedrow">กิน · '+esc(feedText(it.f))+' <button class="chip" data-delfeed="'+it.f.id+'" type="button" style="margin-left:6px;padding:2px 10px;font-size:12px">ลบ</button></div></div>';return;}
+    const e=it.e,a=assess(e),c=a.top?CAUSE[a.top]:null;
+    html+='<div class="it"><span class="tm">'+hhmm(e.ts)+'</span><div class="card" style="gap:8px"><div class="row">'+(a.red.length?'<span class="pill" style="background:var(--crit)">สัญญาณอันตราย</span>':'')+(c?'<span class="pill" style="background:'+c.col+'">'+c.t+'</span>':'<span class="status">ยังไม่ชัด</span>')+'<span class="status">'+(e.clips||[]).length+' คลิป</span></div>'+
+      '<div class="hint">'+esc((e.symptoms||[]).map(k=>SYMLABEL[k]||k).join(' · ')||'ไม่ได้ระบุอาการ')+'</div>'+(e.note?'<div class="hint">'+esc(e.note)+'</div>':'')+
+      '<div class="hint">สงบด้วย: <b style="color:var(--ink)">'+(e.resolution?esc(METHODLABEL[e.resolution.method])+(e.resolution.minutes!=null?' · '+fmtDur(e.resolution.minutes):''):(e.closedAt?'ไม่ได้ระบุ':'ยังเปิดอยู่'))+'</b></div>'+
+      '<details><summary>รายละเอียด</summary><div style="display:flex;flex-direction:column;gap:8px;padding-top:8px">'+(e.clips||[]).map((cl,i)=>clipHtml(cl,i,e.id)).join('')+resultHtml(a)+
+      (!e.resolution?'<div class="grp"><span class="gt">สงบด้วยวิธีไหน</span><div class="chips" data-res="'+e.id+'"></div></div>':'')+
+      '<div class="row"><button class="btn ghost" type="button" data-del="'+e.id+'">ลบเหตุการณ์</button></div></div></details></div></div>';});
+  const tl=$('#timeline');tl.innerHTML=html||'<p class="hint">ยังไม่มีบันทึก</p>';
+  tl.querySelectorAll('[data-res]').forEach(el=>{const e=entries.find(x=>x.id===el.dataset.res);chipGroup(el,METHODS,()=>false,async k=>{e.resolution={method:k,minutes:null};e.closedAt=e.closedAt||Date.now();await saveEntry(e);renderAll();});});
+  tl.querySelectorAll('[data-del]').forEach(b=>{let armed=false;b.onclick=async()=>{if(!armed){armed=true;b.textContent='แตะอีกครั้งเพื่อยืนยัน';b.className='btn danger';return;}await deleteEntry(entries.find(x=>x.id===b.dataset.del));renderAll();}});
+  tl.querySelectorAll('[data-delsleep]').forEach(b=>{let armed=false;b.onclick=async()=>{if(!armed){armed=true;b.textContent='ยืนยันลบ';return;}await del('sleeps',b.dataset.delsleep);sleeps=sleeps.filter(z=>z.id!==b.dataset.delsleep);renderAll();}});
+  tl.querySelectorAll('[data-delfeed]').forEach(b=>{let armed=false;b.onclick=async()=>{if(!armed){armed=true;b.textContent='ยืนยันลบ';return;}await del('feeds',b.dataset.delfeed);feeds=feeds.filter(f=>f.id!==b.dataset.delfeed);renderAll();}});
+  bindPlay(tl);
+}
+
+/* ---------------- export ---------------- */
+$('#export').onclick=async()=>{
+  const st=$('#export-st');
+  const iso=ms=>ms?new Date(ms).toISOString():null;
+  const data={app:'babies-ask',version:2,exportedAt:new Date().toISOString(),
+    baby:{nick:baby.nick,full:baby.full,birth:baby.birth,sex:baby.sex,birthWeightKg:baby.bw,birthLengthCm:baby.bl,feedPlan:baby.feedPlan,growth:baby.growth||[],note:baby.note},
+    sleeps:sleeps.map(z=>({start:iso(z.start),end:iso(z.end)})),
+    feeds:feeds.map(f=>({ts:iso(f.ts),method:f.method,side:f.side,milk:f.milk,ml:f.ml,minutes:f.minutes})),
+    events:entries.map(e=>({id:e.id,ts:iso(e.ts),tried:e.tried||[],features:Object.keys(features(e)),symptoms:e.symptoms,state:e.state,diaper:e.diaper,note:e.note,resolution:e.resolution,closedAt:iso(e.closedAt),
+      assessedTop:assess(e).top,clips:(e.clips||[]).map(c=>{const o=Object.assign({},c);delete o.audioKey;o.at=iso(c.at);return o;})}))};
+  const slug=(baby.nick||'baby').replace(/[^\p{L}\p{N}]+/gu,'-');
+  const name='babies-ask-'+slug+'-'+dateInput(Date.now())+'.json';
+  const file=new File([JSON.stringify(data,null,1)],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Babies ask · '+baby.nick});st.className='status ok';st.textContent='แชร์แล้ว';return;}}catch(err){if(err&&err.name==='AbortError')return;}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);st.className='status ok';st.textContent='ดาวน์โหลด '+name+' แล้ว แนบไฟล์นี้ในแชท Claude ได้เลย';
+};
+
+/* ---------------- insights ---------------- */
+const STATELABEL=Object.fromEntries(STATES),DIAPERLABEL=Object.fromEntries(DIAPERS);
+const GAPLABEL={'0-30':'กินไม่ถึง 30 นาที','30-60':'หลังกิน 30–60 นาที','60-120':'หลังกิน 1–2 ชม.','120-180':'หลังกิน 2–3 ชม.','180+':'หลังกินเกิน 3 ชม.','unk':'ไม่ทราบเวลากิน'};
+const HOURLABEL={night:'ช่วง 00–06 น.',morning:'ช่วง 06–12 น.',afternoon:'ช่วง 12–18 น.',evening:'ช่วง 18–24 น.'};
+const AWLABEL={'awake:over':'ตื่นนานเกินช่วงที่เหมาะ','awake:near':'ตื่นเข้าช่วงง่วง','awake:ok':'เพิ่งตื่นไม่นาน'};
+const ALABEL={'a:light':'เสียง: งอแงเบาๆ','a:rhythmic':'เสียง: ร้องเป็นจังหวะ','a:continuous':'เสียง: ร้องต่อเนื่อง','a:settling':'เสียง: ร้องห่างลง','a:high':'เสียงแหลมสูงบ่อย','a:longbout':'ร้องยาวรวด ≥ 5 วิ','a:longepisode':'ร้องเป็นช่วงๆ ≥ 25 นาที'};
+function featLabel(k){const [t,v]=k.split(':');
+  if(t==='sym')return SYMLABEL[v]||v;if(t==='state')return STATELABEL[v]||v;if(t==='diaper')return 'ผ้าอ้อม: '+(DIAPERLABEL[v]||v);
+  if(t==='gap')return GAPLABEL[v];if(t==='hour')return HOURLABEL[v];if(k==='bigbottle')return 'ขวดล่าสุด ≥ 85 ml';if(k==='afterbreast')return 'หลังเข้าเต้าไม่ถึง 1.5 ชม.';return AWLABEL[k]||ALABEL[k]||k;}
+const pct=v=>Math.round(100*v)+'%';
+function renderInsights(){
+  const nick=esc(baby?baby.nick:'น้อง');
+  const lab=entries.filter(labelled).sort((a,b)=>a.ts-b.ts);const n=lab.length;
+  $('#ins-intro').textContent=n<3?'ยังมีข้อมูลน้อย ('+n+' เหตุการณ์ที่รู้ว่าสงบด้วยวิธีไหน) ทุกครั้งที่น้องร้อง ให้อัดเสียง แตะอาการ และแตะวิธีที่ทำให้สงบ แอปจะคำนวณความสัมพันธ์ให้เองเมื่อมีข้อมูลมากขึ้น':
+    'คำนวณจาก '+n+' เหตุการณ์ของ'+(baby?baby.nick:'น้อง')+'ที่รู้ว่าสงบด้วยวิธีไหน อัปเดตทุกครั้งที่บันทึก';
+  // online evaluation: predict each event using only earlier events
+  let ev=0,mOk=0,rOk=0;
+  lab.forEach(x=>{const a=assess(x,{beforeTs:x.ts});if(!(a.L&&a.L.ready))return;const truth=METHOD_CAUSE[x.resolution.method];ev++;if(a.top===truth)mOk++;if(a.ruleTop===truth)rOk++;});
+  const wk=7*86400000,now=Date.now();
+  const mins=(from,to)=>median(lab.filter(x=>x.ts>=from&&x.ts<to&&x.resolution.minutes!=null).map(x=>x.resolution.minutes));
+  const m1=mins(now-wk,now),m0=mins(now-2*wk,now-wk);
+  $('#ins-tiles').innerHTML=[
+    ['เหตุการณ์ที่ใช้เรียนรู้',n+' ครั้ง'],
+    ['ทายถูก (แนวทางทั่วไป)',ev?pct(rOk/ev)+' จาก '+ev:'รอข้อมูล'],
+    ['ทายถูก (โมเดลของ'+(baby?baby.nick:'น้อง')+')',ev?pct(mOk/ev)+' จาก '+ev:'รอข้อมูล'],
+    ['สงบภายใน 7 วันนี้',m1!=null?Math.round(m1)+' นาที'+(m0!=null?' (ก่อนหน้า '+Math.round(m0)+')':''):'–']
+  ].map(([k,v])=>'<div class="tile"><div class="k">'+esc(k)+'</div><div class="v">'+esc(v)+'</div></div>').join('');
+  // methods
+  const ms={};const MS=m=>(ms[m]=ms[m]||{worked:0,failed:0,mins:[]});
+  entries.forEach(x=>{if(x.resolution&&x.resolution.method){const r=MS(x.resolution.method);r.worked++;if(x.resolution.minutes!=null)r.mins.push(x.resolution.minutes);}
+    (x.tried||[]).forEach(t=>{if(!x.resolution||t!==x.resolution.method)MS(t).failed++;});});
+  const mrows=Object.entries(ms).sort((a,b)=>b[1].worked-a[1].worked);
+  $('#ins-methods').innerHTML=mrows.length?'<div style="overflow-x:auto"><table class="corr"><tr><th>วิธี</th><th>ได้ผล</th><th>ลองแล้วไม่ได้ผล</th><th>อัตราสำเร็จ</th><th>สงบใน (กลาง)</th></tr>'+
+    mrows.map(([m,v])=>'<tr><td>'+esc(METHODLABEL[m]||m)+'</td><td class="num">'+v.worked+'</td><td class="num">'+v.failed+'</td><td class="num">'+(v.worked+v.failed?pct(v.worked/(v.worked+v.failed)):'–')+'</td><td class="num">'+(median(v.mins)!=null?Math.round(median(v.mins))+' นาที':'–')+'</td></tr>').join('')+'</table></div>':'<p class="hint">ยังไม่มีข้อมูล</p>';
+  // correlations: lift of each feature for each true cause
+  if(n<3){$('#ins-corr').innerHTML='<p class="hint">ต้องมีอย่างน้อย 3 เหตุการณ์</p>';}
+  else{
+    const base={};lab.forEach(x=>{const c=METHOD_CAUSE[x.resolution.method];base[c]=(base[c]||0)+1;});
+    const fc={};lab.forEach(x=>{const c=METHOD_CAUSE[x.resolution.method];Object.keys(features(x)).forEach(k=>{(fc[k]=fc[k]||{n:0,c:{}});fc[k].n++;fc[k].c[c]=(fc[k].c[c]||0)+1;});});
+    const rows=[];Object.entries(fc).forEach(([k,v])=>{if(v.n<3)return;Object.entries(v.c).forEach(([c,cnt])=>{const p=cnt/v.n,lift=p/(base[c]/n);if(p>=0.5&&lift>=1.2)rows.push({k,c,cnt,nf:v.n,p,lift});});});
+    rows.sort((a,b)=>b.lift*Math.sqrt(b.nf)-a.lift*Math.sqrt(a.nf));
+    $('#ins-corr').innerHTML=rows.length?'<div style="overflow-x:auto"><table class="corr"><tr><th>เมื่อพบ</th><th>สาเหตุจริง</th><th>สัดส่วน</th><th>เทียบค่าเฉลี่ย</th></tr>'+
+      rows.slice(0,12).map(r=>'<tr><td>'+esc(featLabel(r.k))+'</td><td><span class="pill" style="background:'+CAUSE[r.c].col+'">'+CAUSE[r.c].t+'</span></td><td class="num">'+r.cnt+'/'+r.nf+'</td><td class="num">×'+r.lift.toFixed(1)+'</td></tr>').join('')+'</table></div><p class="hint">“เทียบค่าเฉลี่ย ×2.0” = เมื่อพบสิ่งนี้ สาเหตุนั้นเกิดบ่อยกว่าปกติ 2 เท่า แสดงเฉพาะที่พบอย่างน้อย 3 ครั้ง</p>':'<p class="hint">ยังไม่พบความสัมพันธ์ที่ชัดพอ (ต้องพบซ้ำอย่างน้อย 3 ครั้ง)</p>';
+  }
+  // audio by cause
+  const ac={};lab.forEach(x=>{const c=(x.clips||[])[0];if(!c)return;const k=METHOD_CAUSE[x.resolution.method];(ac[k]=ac[k]||[]).push(c);});
+  const ak=Object.keys(ac);
+  $('#ins-audio').innerHTML=ak.length?'<div style="overflow-x:auto"><table class="corr"><tr><th>สาเหตุจริง</th><th>n</th><th>เวลาที่ร้อง</th><th>ร้องต่อช่วง</th><th>ระดับเสียง</th><th>แหลม >800Hz</th></tr>'+
+    ak.map(k=>{const cs=ac[k],md=f=>median(cs.map(f).filter(v=>v!=null));const f0=md(c=>c.f0Med),hp=md(c=>c.highPct),bm=md(c=>c.boutMed);
+      return '<tr><td><span class="pill" style="background:'+CAUSE[k].col+'">'+CAUSE[k].t+'</span></td><td class="num">'+cs.length+'</td><td class="num">'+Math.round(md(c=>c.cryPct))+'%</td><td class="num">'+(bm!=null?bm.toFixed(1)+' วิ':'–')+'</td><td class="num">'+(f0!=null?Math.round(f0)+' Hz':'–')+'</td><td class="num">'+(hp!=null?Math.round(hp)+'%':'–')+'</td></tr>';}).join('')+'</table></div><p class="hint">ใช้คลิปแรกของแต่ละเหตุการณ์ ถ้าเสียงของแต่ละสาเหตุต่างกันชัด แอปจะใช้รูปแบบเสียงช่วยแยกได้ดีขึ้น</p>':'<p class="hint">ยังไม่มีเหตุการณ์ที่มีทั้งเสียงและวิธีที่ทำให้สงบ</p>';
+  // weekly time to calm
+  const weeks={};lab.forEach(x=>{if(x.resolution.minutes==null)return;const d=new Date(x.ts);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));const k=d.getTime();(weeks[k]=weeks[k]||[]).push(x.resolution.minutes);});
+  const wks=Object.keys(weeks).map(Number).sort((a,b)=>a-b).slice(-8);const wmx=Math.max(1,...wks.map(k=>median(weeks[k])));
+  $('#ins-weeks').innerHTML=wks.length?'<div class="bars">'+wks.map(k=>{const v=median(weeks[k]);return '<div class="bar"><span>สัปดาห์ '+new Date(k).toLocaleDateString('th-TH',{day:'numeric',month:'short'})+'</span><div class="tr"><div class="fl" style="width:'+Math.max(4,Math.round(100*v/wmx))+'%;background:var(--ok)"></div></div><span class="n">'+Math.round(v)+'</span></div>';}).join('')+'</div><p class="hint">ค่ากลางนาทีจนสงบ ยิ่งสั้นลงแปลว่าดูแลได้ตรงจุดขึ้น</p>':'<p class="hint">ยังไม่มีข้อมูลเวลาจนสงบ</p>';
+}
+
+/* ---------------- development, growth & sleep ----------------
+   WHO weight-for-age LMS (weeks 0–13, then months 4–12), from the WHO
+   Child Growth Standards tables. Rows are [ageDays, L, M, S]. */
+const WHO_W={
+ m:[[0,.3487,3.3464,.14602],[7,.2776,3.4879,.14483],[14,.2581,3.7529,.14142],[21,.2442,4.0603,.13807],[28,.2331,4.3671,.13497],[35,.2237,4.6590,.13215],[42,.2155,4.9303,.12960],[49,.2081,5.1817,.12729],[56,.2014,5.4149,.12520],[63,.1952,5.6319,.12330],[70,.1894,5.8346,.12157],[77,.1840,6.0242,.12001],[84,.1789,6.2019,.11860],[91,.1740,6.3690,.11732],
+    [121.75,.1553,7.0023,.11316],[152.19,.1395,7.5105,.11080],[182.63,.1257,7.9340,.10958],[213.06,.1134,8.2970,.10902],[243.5,.1021,8.6151,.10882],[273.94,.0917,8.9014,.10881],[304.38,.0820,9.1649,.10891],[334.81,.0730,9.4122,.10906],[365.25,.0644,9.6479,.10925],[395.69,0.0563,9.8749,0.10949],[426.12,0.0487,10.0953,0.10976],[456.56,0.0413,10.3108,0.11007],[487.00,0.0343,10.5228,0.11041],[517.44,0.0275,10.7319,0.11079],[547.88,0.0211,10.9385,0.11119],[578.31,0.0148,11.143,0.11164],[608.75,0.0087,11.3462,0.11211],[639.19,0.0029,11.5486,0.11261],[669.62,-0.0028,11.7504,0.11314],[700.06,-0.0083,11.9514,0.11369],[730.50,-0.0137,12.1515,0.11426],[760.94,-0.0189,12.3502,0.11485],[791.38,-0.024,12.5466,0.11544],[821.81,-0.0289,12.7401,0.11604],[852.25,-0.0337,12.9303,0.11664],[882.69,-0.0385,13.1169,0.11723],[913.12,-0.0431,13.3,0.11781],[943.56,-0.0476,13.4798,0.11839],[974.00,-0.052,13.6567,0.11896],[1004.44,-0.0564,13.8309,0.11953],[1034.88,-0.0606,14.0031,0.12008],[1065.31,-0.0648,14.1736,0.12062],[1095.75,-0.0689,14.3429,0.12116]],
+ f:[[0,.3809,3.2322,.14171],[7,.2671,3.3388,.14600],[14,.2304,3.5693,.14339],[21,.2024,3.8352,.14060],[28,.1789,4.0987,.13805],[35,.1582,4.3476,.13583],[42,.1395,4.5793,.13392],[49,.1224,4.7950,.13228],[56,.1065,4.9959,.13087],[63,.0918,5.1842,.12966],[70,.0779,5.3618,.12861],[77,.0648,5.5295,.12770],[84,.0525,5.6883,.12691],[91,.0407,5.8393,.12622],
+    [121.75,-.0050,6.4237,.12402],[152.19,-.0430,6.8985,.12274],[182.63,-.0756,7.2970,.12204],[213.06,-.1039,7.6422,.12178],[243.5,-.1288,7.9487,.12181],[273.94,-.1507,8.2254,.12199],[304.38,-.1700,8.4800,.12223],[334.81,-.1872,8.7192,.12247],[365.25,-.2024,8.9481,.12268],[395.69,-0.2158,9.1699,0.12283],[426.12,-0.2278,9.387,0.12294],[456.56,-0.2384,9.6008,0.12299],[487.00,-0.2478,9.8124,0.12303],[517.44,-0.2562,10.0226,0.12306],[547.88,-0.2637,10.2315,0.12309],[578.31,-0.2703,10.4393,0.12315],[608.75,-0.2762,10.6464,0.12323],[639.19,-0.2815,10.8534,0.12335],[669.62,-0.2862,11.0608,0.1235],[700.06,-0.2903,11.2688,0.12369],[730.50,-0.2941,11.4775,0.1239],[760.94,-0.2975,11.6864,0.12414],[791.38,-0.3005,11.8947,0.12441],[821.81,-0.3032,12.1015,0.12472],[852.25,-0.3057,12.3059,0.12506],[882.69,-0.308,12.5073,0.12545],[913.12,-0.3101,12.7055,0.12587],[943.56,-0.312,12.9006,0.12633],[974.00,-0.3138,13.093,0.12683],[1004.44,-0.3155,13.2837,0.12737],[1034.88,-0.3171,13.4731,0.12794],[1065.31,-0.3186,13.6618,0.12855],[1095.75,-0.3201,13.8503,0.12919]]
+};
+function lmsAt(sex,day){const t=WHO_W[sex==='f'?'f':'m'];if(day<=0)return t[0].slice(1);
+  for(let i=1;i<t.length;i++)if(day<=t[i][0]){const a=t[i-1],b=t[i],r=(day-a[0])/(b[0]-a[0]);return [1,2,3].map(j=>a[j]+r*(b[j]-a[j]));}
+  return t[t.length-1].slice(1);}
+function zWeight(sex,day,kg){const [L,M,S]=lmsAt(sex,day);return (Math.pow(kg/M,L)-1)/(L*S);}
+function kgAtZ(sex,day,z){const [L,M,S]=lmsAt(sex,day);return M*Math.pow(1+L*S*z,1/L);}
+function normCdf(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
+function pctile(sex,day,kg){return Math.max(0.1,Math.min(99.9,100*normCdf(zWeight(sex,day,kg))));}
+
+function birthMs(){return baby&&baby.birth?new Date(baby.birth+'T00:00:00').getTime():null}
+function ageDay(ts){const b=birthMs();return b==null?null:Math.floor((ts-b)/86400000)}
+function dateAgeDay(dateStr){const b=birthMs();return b==null?null:Math.round((new Date(dateStr+'T00:00:00').getTime()-b)/86400000)}
+
+// Wake windows: rough, commonly used ranges (minutes) – a guide, not a rule.
+const WAKE=[[28,35,60],[56,45,75],[84,60,90],[120,75,120],[180,105,150],[270,150,180],[365,180,240],[548,180,300],[1200,300,360]];
+function wakeWin(day){return (WAKE.find(w=>day<=w[0])||WAKE[WAKE.length-1]).slice(1)}
+
+/* sleep log */
+function hasSleepData(since){return sleeps.some(x=>x.start&&(x.end||Date.now())>=since)}
+function currentSleep(){return sleeps.find(x=>x.start&&!x.end)||null}
+function sleepingAt(at){return sleeps.some(x=>x.start&&x.start<=at&&(!x.end||x.end>=at))}
+function lastWake(at){let best=null;sleeps.forEach(x=>{if(x.end&&x.end<=at&&(!best||x.end>best))best=x.end});return best}
+function awakeMinAt(at){if(sleepingAt(at))return null;const w=lastWake(at);if(w==null||at-w>6*3600000)return null;return Math.round((at-w)/60000)}
+function sleepMinBetween(a,b){let t=0;sleeps.forEach(x=>{if(!x.start)return;const s=Math.max(a,x.start),e=Math.min(b,x.end||Date.now());if(e>s)t+=e-s});return Math.round(t/60000)}
+async function saveSleep(x){await put('sleeps',x);const i=sleeps.findIndex(y=>y.id===x.id);if(i>=0)sleeps[i]=x;else sleeps.unshift(x);sleeps.sort((a,b)=>(b.end||b.start||0)-(a.end||a.start||0));}
+function renderSleepCard(){
+  const box=$('#sleepcard');if(!box||!baby)return;const now=Date.now();const day=ageDay(now);const win=day!=null?wakeWin(day):null;
+  const cur=currentSleep();let h='';
+  if(cur){const m=Math.round((now-cur.start)/60000);
+    h='<div class="row" style="justify-content:space-between"><h2>กำลังหลับ</h2><span class="status">ตั้งแต่ '+hhmm(cur.start)+'</span></div><div class="big">'+fmtDur(m)+'</div>'+
+      '<div class="row"><button class="btn" id="sl-toggle" type="button">น้องตื่นแล้ว</button><button class="btn ghost" id="sl-back" type="button">เลื่อนเวลาหลับ −5 นาที</button></div>';}
+  else{const aw=awakeMinAt(now);
+    h='<div class="row" style="justify-content:space-between"><h2>'+(aw!=null?'ตื่นมาแล้ว':'การนอน')+'</h2>'+(win?'<span class="status">ช่วงตื่นที่เหมาะ '+win[0]+'–'+win[1]+' นาที</span>':'')+'</div>';
+    if(aw!=null&&win){const r=Math.min(1,aw/win[1]);const col=aw>win[1]?'var(--crit)':aw>=win[0]?'var(--c-hunger)':'var(--ok)';
+      h+='<div class="big">'+fmtDur(aw)+'</div><div class="meter"><div style="width:'+Math.round(100*r)+'%;background:'+col+'"></div></div>'+
+        '<p class="hint">'+(aw>win[1]?'เกินช่วงที่เหมาะแล้ว น้องอาจง่วงเกินจนหลับยาก เริ่มกล่อมนอนเลย ลดแสง ห่อตัว อุ้มแนบอก':aw>=win[0]?'เริ่มเข้าช่วงง่วง สังเกตหาว ขยี้ตา จ้องเหม่อ แล้วเริ่มกล่อมนอน':'ยังอยู่ในช่วงตื่นปกติ')+'</p>';}
+    else h+='<p class="hint">แตะปุ่มเมื่อน้องหลับและตื่น แอปจะนับช่วงตื่นเทียบกับช่วงที่เหมาะกับอายุ และใช้ช่วยแยกอาการง่วงเกิน</p>';
+    h+='<div class="row"><button class="btn" id="sl-toggle" type="button">น้องหลับแล้ว</button>'+(aw==null?'<button class="btn ghost" id="sl-woke" type="button">น้องเพิ่งตื่น</button>':'<button class="btn ghost" id="sl-back" type="button">เลื่อนเวลาตื่น −5 นาที</button>')+'</div>';}
+  box.innerHTML=h;
+  $('#sl-toggle').onclick=async()=>{const c=currentSleep();if(c){c.end=Date.now();await saveSleep(c);toast('น้องตื่น '+hhmm(c.end)+' · หลับไป '+fmtDur(Math.round((c.end-c.start)/60000)));}
+    else{await saveSleep({id:'z_'+uid(),babyId:baby.id,start:Date.now(),end:null});toast('น้องหลับ '+hhmm(Date.now()));}renderSleepCard();renderTodayCard();};
+  const wk=$('#sl-woke');if(wk)wk.onclick=async()=>{await saveSleep({id:'z_'+uid(),babyId:baby.id,start:null,end:Date.now()});renderSleepCard();};
+  const bk=$('#sl-back');if(bk)bk.onclick=async()=>{const c=currentSleep();if(c){c.start-=300000;await saveSleep(c);}else{const l=sleeps.filter(x=>x.end).sort((a,b)=>b.end-a.end)[0];if(l){l.end=Math.max((l.start||0)+60000,l.end-300000);await saveSleep(l);}}renderSleepCard();};
+}
+
+/* developmental stages (general guidance; sources: WHO, CDC, AAP, NSF) */
+const STAGES=[
+ {from:0,to:7,title:'สัปดาห์แรก',focus:'ปรับตัวกับการกินและการนอน',
+  normal:['น้ำหนักลดได้ราว 7–10% ในไม่กี่วันแรก','ตัวเหลืองเล็กน้อยช่วงวันที่ 2–5','อุจจาระเปลี่ยนจากสีเขียวดำเป็นเหลือง','นอนเกือบทั้งวัน ตื่นมากินเป็นช่วงๆ'],
+  concerns:['ตัวเหลืองลามถึงแขนขา หรือซึม ดูดนมไม่ดี','ผ้าอ้อมเปียกน้อยลงเรื่อยๆ','ไข้ ≥ 38°C ต้องพบแพทย์ทันที'],
+  manage:['ให้นม 8–12 ครั้ง/วัน ถ้าหลับเกิน 3 ชม. ปลุกมากิน','ทำ skin-to-skin บ่อยๆ','ไปตามนัดตรวจหลังคลอดและตรวจตัวเหลือง'],
+  milestones:['มองหน้าในระยะ 20–30 ซม.','สะดุ้งเมื่อได้ยินเสียงดัง (Moro reflex)']},
+ {from:8,to:14,title:'สัปดาห์ที่ 2',focus:'น้ำหนักกลับมาเท่าแรกคลอด',
+  normal:['น้ำหนักควรกลับมาเท่าแรกคลอดภายใน 10–14 วัน','สายสะดือหลุดในช่วง 1–3 สัปดาห์','เริ่มตื่นนานขึ้นเล็กน้อย'],
+  concerns:['น้ำหนักยังไม่กลับมาเท่าแรกคลอดเมื่อครบ 2 สัปดาห์','สะดือแดง บวม มีหนองหรือกลิ่น'],
+  manage:['เริ่ม tummy time สั้นๆ 1–2 นาที ตอนตื่นและมีผู้ใหญ่เฝ้า','นอนหงายบนที่นอนเรียบ ไม่มีหมอนหรือตุ๊กตา'],
+  milestones:['หันหาเสียงที่คุ้นเคย']},
+ {from:15,to:21,title:'สัปดาห์ที่ 3',focus:'growth spurt ครั้งแรก',
+  normal:['ช่วง 2–3 สัปดาห์มักมี growth spurt กินถี่ขึ้น 1–3 วัน','เริ่มร้องมากขึ้น ช่วงร้องมากของทารกมักเริ่มราว 2 สัปดาห์'],
+  concerns:['ร้องเสียงแหลมผิดปกติ ปลอบไม่หยุดหลายชั่วโมง','ผ้าอ้อมเปียก < 6 ครั้ง/วัน'],
+  manage:['ให้นมตามที่น้องขอ การดูดถี่ช่วยเพิ่มน้ำนม','พ่อแม่แบ่งเวรกัน ให้แต่ละคนได้นอนยาวสักช่วง'],
+  milestones:['จ้องหน้าได้นานขึ้น']},
+ {from:22,to:28,title:'สัปดาห์ที่ 4',focus:'ตื่นนานขึ้น เริ่มแยกกลางวันกลางคืน',
+  normal:['ตื่นต่อเนื่องได้ราว 35–60 นาที','เริ่มมีช่วงงอแงตอนบ่ายถึงเย็น'],
+  concerns:['หูพับหรือผิดรูป ควรพบแพทย์ก่อนอายุ 6 สัปดาห์ เพราะดัดหูได้ช่วงนี้เท่านั้น'],
+  manage:['กลางวันเปิดม่านให้สว่าง คุยเล่นได้ กลางคืนมืดและเงียบ','เริ่มสังเกตสัญญาณง่วง: หาว ขยี้ตา จ้องเหม่อ'],
+  milestones:['ยกหัวได้ครู่หนึ่งตอนนอนคว่ำ']},
+ {from:29,to:42,title:'สัปดาห์ที่ 5–6 (ครบ 1 เดือน)',focus:'growth spurt รอบ 6 สัปดาห์ และร้องมากขึ้น',
+  normal:['ช่วงราว 6 สัปดาห์มักมี growth spurt กินแล้วขอกินอีก กินถี่ติดกัน 2–3 วัน','ร้องมากขึ้นและหนักช่วงเย็น ช่วงร้องมากมักพีคในเดือนที่ 2 แล้วค่อยๆ ลดลงเมื่อ 3–5 เดือน','งีบกลางวันสั้นหรือไม่ยอมนอน เพราะสนใจสิ่งรอบตัวมากขึ้นและง่วงเกินได้ง่าย','อาจเริ่มยิ้มตอบเมื่อ 6 สัปดาห์'],
+  concerns:['กินแล้วร้องขออีก: แยกให้ได้ว่าหิวจริง (อ้าปาก หันหา ดูดแรงมีเสียงกลืน) หรือดูดเพื่อปลอบ หรือมีลมในท้อง (แอ่นตัว ชันคอสู้)','น้ำหนักขึ้น < 150 g/สัปดาห์ หรือผ้าอ้อมเปียก < 6 ครั้ง/วัน ให้ปรึกษาแพทย์','แหวะพุ่ง แอ่นตัวร้องแทบทุกมื้อ หรือไม่ยอมกิน','หูผิดรูป: ช่วงดัดหูได้ใกล้ปิดแล้ว (ราว 6 สัปดาห์)','ถ้าพ่อแม่เครียดจนคุมอารมณ์ไม่ได้ วางน้องในที่ปลอดภัยแล้วออกไปพักสักครู่ ห้ามเขย่าเด็กเด็ดขาด'],
+  manage:['ช่วง growth spurt ให้นมตามที่ขอ ไม่ต้องจำกัด และไม่ต้องเพิ่มปริมาณนมขวดต่อมื้อแบบก้าวกระโดด','ดูช่วงตื่น ราว 45–75 นาที แล้วเริ่มกล่อมก่อนง่วงเกิน','งีบแบบอุ้มแนบอกหรือในเปลได้ ไม่ใช่การสร้างนิสัยเสีย','ช่วงเย็นที่ร้องหนัก เตรียมคนช่วย ลดแสง เปิด white noise ห่อตัว โยกช้าๆ','บันทึกการกิน การนอน และวิธีที่ได้ผลในแอป เพื่อดูรูปแบบของน้อง'],
+  milestones:['ยกหัวได้นานขึ้นตอนนอนคว่ำ','มองตามของที่เคลื่อนไหว','ยิ้มตอบเมื่อคุยด้วย (ราว 6–8 สัปดาห์)']},
+ {from:43,to:56,title:'สัปดาห์ที่ 7–8',focus:'ยิ้มตอบ และเตรียมวัคซีน 2 เดือน',
+  normal:['ช่วงร้องมากยังอยู่ในระดับสูง โดยเฉพาะช่วงเย็น','ยิ้มตอบ ทำเสียงอ้อแอ้','นอนกลางคืนได้ยาวขึ้นบ้าง'],
+  concerns:['ไม่มองหน้า ไม่สะดุ้งหรือไม่ตอบสนองต่อเสียงดัง','ตัวอ่อนปวกเปียกหรือเกร็งผิดปกติ'],
+  manage:['นัดวัคซีนตามสมุดบันทึกสุขภาพแม่และเด็ก (ช่วงอายุ 2 เดือน)','tummy time รวมราว 15–30 นาทีต่อวัน แบ่งเป็นช่วงสั้นๆ'],
+  milestones:['ยิ้มเมื่อคุยด้วย','ทำเสียงอื่นนอกจากร้อง','ยกหัวได้ตอนนอนคว่ำ']},
+ {from:57,to:90,title:'2–3 เดือน',focus:'ร้องเริ่มลดลง การนอนเริ่มเป็นรูปแบบ',
+  normal:['การร้องเริ่มลดลงหลังพีคเดือนที่ 2','ช่วงตื่นยาวขึ้นราว 60–90 นาที','มักมี growth spurt ราว 3 เดือน'],
+  concerns:['ยังไม่ยิ้มตอบ ไม่มองตาม','ไม่ยกหัวตอนนอนคว่ำ'],
+  manage:['เลิกห่อตัวเมื่อน้องเริ่มพยายามพลิกตัว','คุย ร้องเพลง อ่านหนังสือให้ฟังทุกวัน'],
+  milestones:['ชันคอได้ดีขึ้น','ส่งเสียงอ้อแอ้ตอบโต้','เอามือเข้าปาก']},
+ {from:91,to:120,title:'3–4 เดือน',focus:'หัวเราะ คว้าของ',
+  normal:['หัวเราะเสียงดัง คว้าของเล่น','การนอนอาจสะดุดช่วงราว 4 เดือน'],
+  concerns:['ชันคอไม่ได้เมื่อจับนั่ง','ไม่ส่งเสียงหรือไม่หันตามเสียง'],
+  manage:['นัดวัคซีนช่วง 4 เดือน','วางลงนอนตอนง่วงแต่ยังไม่หลับ'],
+  milestones:['ชันคอได้มั่นคง','หัวเราะ','คว้าของ']},
+ {from:121,to:180,title:'4–6 เดือน',focus:'พลิกตัว เตรียมอาหารตามวัย',
+  normal:['พลิกคว่ำพลิกหงาย','สนใจอาหารที่ผู้ใหญ่กิน'],
+  concerns:['ไม่พลิกตัวเลยเมื่อ 6 เดือน','น้ำหนักไม่ขึ้น'],
+  manage:['WHO แนะนำนมแม่อย่างเดียวถึง 6 เดือน แล้วจึงเริ่มอาหารตามวัย','ปรึกษาแพทย์ก่อนเริ่มอาหารตามวัย'],
+  milestones:['พลิกตัว','นั่งได้เมื่อมีคนประคอง']},
+ {from:181,to:270,title:'6–9 เดือน',focus:'อาหารตามวัย นั่งเอง',
+  normal:['เริ่มอาหารตามวัยควบคู่นม','ฟันซี่แรกอาจขึ้น','ติดพ่อแม่ กลัวคนแปลกหน้า'],
+  concerns:['ไม่นั่งเองเมื่อ 9 เดือน','ไม่ส่งเสียงพยางค์ซ้ำ เช่น บาบา'],
+  manage:['เพิ่มเนื้อสัมผัสอาหารทีละขั้น','จัดบ้านให้ปลอดภัยก่อนน้องคลาน'],
+  milestones:['นั่งเอง','ส่งเสียงพยางค์ซ้ำ']},
+ {from:271,to:365,title:'9–12 เดือน',focus:'คลาน เกาะยืน คำแรก',
+  normal:['คลาน เกาะยืน บางคนเริ่มตั้งไข่','พูดคำแรกที่มีความหมาย'],
+  concerns:['ไม่ตอบสนองเมื่อเรียกชื่อ','ไม่ชี้หรือโบกมือ'],
+  manage:['นัดตรวจพัฒนาการและวัคซีนตามสมุดบันทึกสุขภาพ'],
+  milestones:['เกาะยืน','โบกมือบ๊ายบาย','พูดคำแรก']}
+,
+ {from:366,to:547,title:'1 ปี – 1 ปีครึ่ง',focus:'เดินได้ พูดคำเดี่ยว เลิกขวด',
+  normal:['เดินได้เองและเริ่มเดินคล่อง','พูดคำที่มีความหมายได้หลายคำ ชี้สิ่งที่อยากได้','กินอาหารเหมือนผู้ใหญ่ที่หั่นชิ้นเล็ก ยังงีบ 1–2 ครั้ง'],
+  concerns:['ยังไม่เดินเมื่อ 18 เดือน','ไม่พูดคำเดี่ยวเมื่อ 16 เดือน ไม่ชี้ ไม่สบตา','พัฒนาการที่เคยทำได้หายไป ทุกช่วงอายุต้องพบแพทย์'],
+  manage:['เปลี่ยนจากขวดเป็นแก้ว','อ่านนิทานและคุยกับน้องทุกวัน ไม่ใช้หน้าจอแทน','ล็อกตู้ เก็บยาและสารเคมี กั้นบันไดและสระน้ำ'],
+  milestones:['เดินเอง','พูดคำเดี่ยวหลายคำ','ใช้ช้อนตักเองได้บ้าง']},
+ {from:548,to:730,title:'1 ปีครึ่ง – 2 ปี',focus:'ภาษาพุ่ง อยากทำเอง',
+  normal:['คำศัพท์เพิ่มเร็ว เริ่มพูด 2 คำต่อกัน','อยากทำเอง ต่อต้าน อาละวาดได้','งีบวันละ 1 ครั้ง'],
+  concerns:['ไม่พูด 2 คำต่อกันเมื่อ 2 ขวบ','ไม่ทำตามคำสั่งง่ายๆ ไม่เล่นสมมติ'],
+  manage:['ให้เลือกระหว่าง 2 ทาง ชมเมื่อทำดี','ตั้งชื่ออารมณ์ให้น้อง','ฟันกรามขึ้น แปรงฟันวันละ 2 ครั้ง'],
+  milestones:['พูด 2 คำต่อกัน','ชี้อวัยวะได้','วิ่ง เตะลูกบอล']},
+ {from:731,to:912,title:'2 ปี – 2 ปีครึ่ง',focus:'ประโยคสั้น เล่นสมมติ เริ่มฝึกขับถ่าย',
+  normal:['พูดเป็นประโยคสั้น','เล่นสมมติ เช่น ป้อนข้าวตุ๊กตา','เริ่มสนใจห้องน้ำ'],
+  concerns:['คนแปลกหน้าฟังน้องพูดไม่เข้าใจเลย','ไม่สนใจเล่นกับเด็กอื่นหรือไม่มองหน้า'],
+  manage:['ฝึกขับถ่ายเมื่อน้องพร้อม','จำกัดหน้าจอไม่เกินวันละ 1 ชั่วโมงและดูด้วยกัน'],
+  milestones:['พูดประโยค 2–3 คำ','กระโดดสองเท้า','ขีดเขียนเส้น']},
+ {from:913,to:1200,title:'2 ปีครึ่ง – 3 ปี',focus:'พร้อมเข้ากลุ่ม เริ่มเลิกงีบ',
+  normal:['ถามคำถามเยอะ เล่าเรื่องสั้นๆ','เล่นกับเพื่อนได้ดีขึ้น','บางคนเริ่มไม่งีบกลางวัน'],
+  concerns:['พูดไม่เป็นประโยค','ยังไม่สนใจเล่นกับคนอื่น'],
+  manage:['เตรียมเข้าเนอสเซอรี่หรืออนุบาล ฝึกแยกจากพ่อแม่ทีละน้อย','ตรวจว่าวัคซีนครบก่อนเข้าเรียน'],
+  milestones:['พูดเป็นประโยค','ใส่เสื้อผ้าง่ายๆ เอง','ปั่นจักรยานสามล้อ']}
+];
+function stageAt(day){return STAGES.find(s=>day>=s.from&&day<=s.to)||STAGES[STAGES.length-1]}
+const TARGET={feeds:[8,12],sleepH:[14,17]}; // 0–3 months (feeds per day; NSF total sleep hours)
+function sleepTarget(day){return day<=91?'14–17':day<=365?'12–15':day<=730?'11–14':'10–13'} // NSF recommended hours/day
+function feedTarget(day){return day<=91?'8–12 มื้อ/วัน':day<=182?'นมตามที่น้องขอ':'นม + อาหารตามวัย'}
+function dayStart(ms){const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()}
+function growthRows(){const b=baby;const rows=[];if(b&&b.bw&&b.birth)rows.push({date:b.birth,kg:b.bw,cm:b.bl,birth:true});(b&&b.growth||[]).forEach(g=>rows.push(g));return rows.filter(r=>r.kg).sort((x,y)=>x.date.localeCompare(y.date));}
+
+function todayWatch(){
+  // personalised list for today, from the logs
+  const now=Date.now(),day=ageDay(now);if(day==null)return[];const out=[];const t0=dayStart(now);const hrs=(now-t0)/3600000;
+  const win=wakeWin(day);const aw=awakeMinAt(now);
+  if(aw!=null&&aw>win[1])out.push(['warn','ตื่นมาแล้ว '+fmtDur(aw)+' เกินช่วงที่เหมาะ ('+win[0]+'–'+win[1]+' นาที) เริ่มกล่อมนอนเลย']);
+  const fToday=feeds.filter(f=>f.ts>=t0);const exp=TARGET.feeds[0]*hrs/24;
+  const spurt=(day>=14&&day<=24)||(day>=35&&day<=49)||(day>=80&&day<=100);
+  if(day<=182&&hrs>=6&&fToday.length>=Math.max(4,exp*1.4))out.push(['info','วันนี้กินแล้ว '+fToday.length+' มื้อ ถี่กว่าปกติ'+(spurt?' เข้ากับช่วง growth spurt ให้กินตามที่ขอ มักดีขึ้นใน 2–3 วัน':' ถ้ากินแล้วยังร้อง ลองเช็กลมในท้องด้วย')]);
+  if(day<=91&&hrs>=8&&fToday.length<exp*0.6)out.push(['warn','วันนี้บันทึกการกินไว้ '+fToday.length+' มื้อ น้อยกว่าที่ควร (8–12 มื้อ/วัน) ถ้าไม่ได้ลืมบันทึก ให้สังเกตผ้าอ้อมเปียกและความง่วงซึม']);
+  const bottleMl=fToday.filter(isBottleLike).map(f=>f.ml||0);if(bottleMl.some(v=>v>=90)&&day<60)out.push(['info','มีมื้อขวด ≥ 90 ml วันนี้ ถ้ากินแล้วแอ่นตัวหรือร้อง ลองแบ่งเป็นมื้อเล็กลงและจับเรอทุก 30 ml']);
+  if(hasSleepData(t0)){const dayStartH=t0+6*3600000;const napMin=now>dayStartH?sleepMinBetween(dayStartH,Math.min(now,t0+18*3600000)):0;
+    if(now>t0+13*3600000&&napMin<180)out.push(['warn','งีบกลางวันวันนี้รวม '+fmtDur(napMin)+' ค่อนข้างน้อย วัยนี้ควรนอนรวม '+sleepTarget(day)+' ชม./วัน ลองงีบแบบอุ้มแนบอกหรือในเปล']);}
+  else if(!sleeps.some(x=>x.start))out.push(['info','ยังไม่มีบันทึกการนอน ใช้ปุ่ม "น้องหลับแล้ว" ในหน้าตอนนี้ แอปจะช่วยดูช่วงตื่นให้']);
+  const cries=entries.filter(e=>e.ts>=t0).length;if(cries>=4)out.push(['info','วันนี้ร้อง '+cries+' ครั้ง'+(day<=150?' ช่วงอายุนี้การร้องมากเป็นเรื่องปกติ มักพีคในเดือนที่ 2 แล้วลดลงเมื่อ 3–5 เดือน':' ลองดูแท็บวิเคราะห์ว่ามีรูปแบบซ้ำหรือไม่')]);
+  const g=growthRows();const last=g[g.length-1];
+  if(!last||(now-new Date(last.date+'T00:00:00').getTime())>7*86400000)out.push(['info','ไม่ได้ชั่งน้ำหนักเกิน 7 วัน ชั่งสัปดาห์ละครั้งด้วยเครื่องเดิม แล้วบันทึกในหน้าพัฒนาการ']);
+  if(baby.sex&&g.length>=2){const zs=g.map(r=>zWeight(baby.sex,dateAgeDay(r.date),r.kg));const dz=zs[zs.length-1]-Math.max(...zs);if(dz<-1.3)out.push(['warn','เปอร์เซ็นไทล์น้ำหนักลดลงจากจุดสูงสุดค่อนข้างมาก ควรปรึกษากุมารแพทย์']);}
+  return out;
+}
+function stageHtml(s,open){
+  const li=a=>'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+  return '<div class="stg"><h4>ที่พบได้ปกติ</h4>'+li(s.normal)+'<h4>สิ่งที่ต้องระวัง</h4>'+li(s.concerns)+'<h4>แนวทางดูแล</h4>'+li(s.manage)+'<h4>พัฒนาการที่ควรเริ่มเห็น</h4>'+li(s.milestones)+'</div>';
+}
+function ageText(day){const w=Math.floor(day/7),d=day%7;return 'วันที่ '+day+' · สัปดาห์ที่ '+(w+1)+(d?'':' (ครบ '+w+' สัปดาห์)');}
+function renderTodayCard(){
+  const box=$('#todaycard');if(!box||!baby)return;const day=ageDay(Date.now());
+  if(day==null||day<0){box.innerHTML='<p class="hint">ใส่วันเกิดในหน้าพัฒนาการ เพื่อดูคำแนะนำตามอายุ</p>';return;}
+  const s=stageAt(day);const w=todayWatch().slice(0,3);
+  box.innerHTML='<div class="row" style="justify-content:space-between"><h2>'+esc(baby.nick)+' '+ageText(day)+'</h2></div><p class="hint" style="margin-top:-6px">'+esc(s.title)+' · '+esc(s.focus)+'</p>'+
+    (w.length?'<ul class="watch">'+w.map(([k,t])=>'<li class="'+k+'">'+esc(t)+'</li>').join('')+'</ul>':'')+
+    '<button class="btn ghost" id="go-dev" type="button">ดูพัฒนาการและคำแนะนำทั้งหมด</button>';
+  $('#go-dev').onclick=()=>{editing=null;renderBabyPane();showTab('baby')};
+}
+function renderDevToday(){
+  const box=$('#dev-today');if(!box||!baby)return;const now=Date.now(),day=ageDay(now);
+  if(day==null||day<0){box.innerHTML='<h2>พัฒนาการ</h2><p class="hint">ใส่วันเกิดในฟอร์มด้านล่างก่อน</p>';return;}
+  const s=stageAt(day),next=STAGES[STAGES.indexOf(s)+1];const t0=dayStart(now);
+  const fT=feeds.filter(f=>f.ts>=t0),ml=fT.filter(isBottleLike).reduce((a,f)=>a+(f.ml||0),0);
+  const slp=hasSleepData(t0)?sleepMinBetween(t0,now):null;const cries=entries.filter(e=>e.ts>=t0).length;
+  const win=wakeWin(day);const g=growthRows();const last=g[g.length-1];
+  const pc=last&&baby.sex?pctile(baby.sex,dateAgeDay(last.date),last.kg):null;
+  const tiles=[['กินวันนี้',fT.length+' มื้อ'+(ml?' · '+ml+' ml':''),feedTarget(day)],['นอนวันนี้',slp!=null?fmtDur(slp):'ยังไม่บันทึก','ทั้งวันควรราว '+sleepTarget(day)+' ชม.'],['ช่วงตื่นที่เหมาะ',win[0]+'–'+win[1]+' นาที','แนวทางคร่าวๆ ตามอายุ'],['ร้องวันนี้',cries+' ครั้ง',''],
+    ['น้ำหนักล่าสุด',last?last.kg.toFixed(2)+' kg':'–',pc!=null?'เปอร์เซ็นไทล์ '+Math.round(pc)+' (WHO)':(last&&!baby.sex?'ใส่เพศเพื่อดูเปอร์เซ็นไทล์':'')]];
+  const w=todayWatch();
+  box.innerHTML='<h2>'+esc(baby.nick)+' '+ageText(day)+'</h2><p class="hint" style="margin-top:-6px">'+esc(s.title)+' · '+esc(s.focus)+'</p>'+
+    '<div class="tiles">'+tiles.map(([k,v,n])=>'<div class="tile"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div>'+(n?'<div class="k">'+esc(n)+'</div>':'')+'</div>').join('')+'</div>'+
+    (w.length?'<h3>สิ่งที่ควรดูวันนี้</h3><ul class="watch">'+w.map(([k,t])=>'<li class="'+k+'">'+esc(t)+'</li>').join('')+'</ul>':'')+
+    stageHtml(s,true)+(next?'<p class="hint">อีก '+(next.from-day)+' วัน เข้าสู่ช่วง “'+esc(next.title)+'” · '+esc(next.focus)+'</p>':'');
+}
+function renderDevTimeline(){
+  const el=$('#dev-timeline');if(!el||!baby)return;const day=ageDay(Date.now());
+  el.innerHTML=STAGES.map(s=>{const cur=day!=null&&day>=s.from&&day<=s.to,past=day!=null&&day>s.to;
+    return '<details'+(cur?' open':'')+' class="'+(cur?'cur':past?'past':'')+'"><summary><span class="dot"></span><b>'+esc(s.title)+'</b> <span class="hint">วันที่ '+s.from+'–'+s.to+'</span><br><span class="hint">'+esc(s.focus)+'</span></summary>'+stageHtml(s)+'</details>';}).join('');
+}
+function renderGrowthChart(){
+  const el=$('#gw-chart');if(!el||!baby)return;const g=growthRows();const sex=baby.sex;
+  if(!sex){el.innerHTML='<p class="hint">ใส่เพศของน้องในฟอร์มด้านล่าง เพื่อเทียบกับกราฟมาตรฐาน WHO</p>';return;}
+  const day=Math.max(0,ageDay(Date.now())||0);const maxD=Math.min(1096,Math.max(91,Math.ceil((day+28)/7)*7));
+  const W=520,H=260,pl=34,pr=56,pt=10,pb=26;const lines=[[-1.881,'P3'],[-1.036,'P15'],[0,'P50'],[1.036,'P85'],[1.881,'P97']];
+  const maxKg=Math.max(kgAtZ(sex,maxD,2.2),...g.map(r=>r.kg))+0.3,minKg=Math.max(0,Math.min(kgAtZ(sex,0,-2.2),...g.map(r=>r.kg))-0.3);
+  const X=d=>pl+(W-pl-pr)*d/maxD,Y=k=>pt+(H-pt-pb)*(1-(k-minKg)/(maxKg-minKg));
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="กราฟน้ำหนักเทียบเปอร์เซ็นไทล์ WHO">';
+  for(let k=Math.ceil(minKg);k<=maxKg;k++)svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(k).toFixed(1)+'" y2="'+Y(k).toFixed(1)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(Y(k)+4).toFixed(1)+'" font-size="11" text-anchor="end" fill="var(--muted)">'+k+'</text>';
+  const step=maxD<=120?14:maxD<=400?30.4375:91.3125;for(let d=0;d<=maxD;d+=step)svg+='<text x="'+X(d).toFixed(1)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="var(--muted)">'+(maxD<=120?Math.round(d/7)+'w':Math.round(d/30.4375)+'m')+'</text>';
+  lines.forEach(([z,lab])=>{let p='';for(let d=0;d<=maxD;d+=Math.max(1,Math.round(maxD/60)))p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(kgAtZ(sex,d,z)).toFixed(1);
+    svg+='<path d="'+p+'" fill="none" stroke="'+(z===0?'var(--muted)':'var(--line)')+'" stroke-width="'+(z===0?1.6:1.2)+'"'+(z===0?'':' stroke-dasharray="4 3"')+'/><text x="'+(W-pr+4)+'" y="'+(Y(kgAtZ(sex,maxD,z))+4).toFixed(1)+'" font-size="11" fill="var(--muted)">'+lab+'</text>';});
+  svg+='<line x1="'+X(day).toFixed(1)+'" x2="'+X(day).toFixed(1)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>';
+  const pts=g.map(r=>[X(dateAgeDay(r.date)),Y(r.kg)]);if(pts.length>1)svg+='<path d="'+pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')+'" fill="none" stroke="var(--accent)" stroke-width="2.2"/>';
+  pts.forEach((p,i)=>svg+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(i===pts.length-1?5:3.5)+'" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"/>');
+  el.innerHTML='<div class="gwsvg">'+svg+'</svg></div><p class="hint">เส้นประคือเปอร์เซ็นไทล์ 3, 15, 85, 97 และเส้นทึบคือค่ากลาง (P50) ของ'+(sex==='f'?'เด็กหญิง':'เด็กชาย')+'ตามมาตรฐาน WHO สิ่งสำคัญคือน้องเติบโตตามเส้นของตัวเองสม่ำเสมอ ถ้าตกลงข้ามเส้นมาตรฐานมากกว่า 1 เส้น ควรปรึกษาแพทย์</p>';
+}
+
+/* ---------------- timeline 0–3 years: vaccines, sleep regressions, PURPLE crying, development & safety ----------------
+   Vaccines follow the Thai national programme (government schedule 2569 / PIDST 2568): always confirm with the
+   child's doctor and the Maternal & Child Health Handbook. day = age in days. */
+const M=d=>Math.round(d*30.4375); // months -> days
+const TL_TYPES={vax:{t:'วัคซีนหลัก',col:'var(--c-gas)'},vaxopt:{t:'วัคซีนเสริม',col:'var(--c-tired)'},sleep:{t:'การนอน',col:'var(--accent)'},purple:{t:'ช่วงร้องมาก',col:'var(--c-soothe)'},care:{t:'พัฒนาการและความปลอดภัย',col:'var(--c-hunger)'}};
+const VAX_PREP=['สมุดบันทึกสุขภาพแม่และเด็ก (สมุดสีชมพู)','เสื้อผ้าที่เปิดต้นขาและต้นแขนได้ง่าย','ผ้าอ้อมและชุดสำรอง','ให้นมหรือกอดระหว่างและหลังฉีด ช่วยให้น้องเจ็บน้อยลง','ผ้าสะอาดชุบน้ำเย็นไว้ประคบจุดที่ฉีด','ปรอทวัดไข้','ถามแพทย์เรื่องยาลดไข้และขนาดยาตามน้ำหนักของน้อง','จดวันนัดครั้งถัดไป'];
+const VAX_CARE=['ถ้าน้องมีไข้สูงหรือป่วยปานกลางขึ้นไป ให้แพทย์ประเมินก่อน อาจเลื่อนฉีด','รอสังเกตอาการที่สถานพยาบาลราว 30 นาทีหลังฉีด','ปวด บวม แดงตรงที่ฉีด หรือไข้ต่ำๆ 1–2 วันพบได้','หายใจลำบาก หน้าหรือปากบวม ชัก ซึมผิดปกติ หรือไข้สูง ให้ไปพบแพทย์ทันที','ถ้าพลาดนัด ไม่ต้องเริ่มใหม่ ให้แพทย์นับเข็มที่ได้ไปแล้วและนัดฉีดต่อ'];
+const TL=[
+ // ---------- vaccines ----------
+ {id:'v0',type:'vax',start:0,due:0,end:3,title:'แรกเกิด: วัณโรค (BCG) + ตับอักเสบบี เข็ม 1',why:'มักฉีดที่โรงพยาบาลก่อนกลับบ้าน ตับอักเสบบีควรได้ภายใน 24 ชั่วโมงหลังเกิด',prevent:['ตรวจในสมุดสีชมพูว่าได้ครบทั้ง 2 อย่าง','แผล BCG อาจเป็นตุ่มหนองเล็กๆ ภายใน 2–4 สัปดาห์ ไม่ต้องบ่งหรือใส่ยา'],prep:['สมุดบันทึกสุขภาพแม่และเด็ก']},
+ {id:'v1m',type:'vax',start:M(1),due:M(1),end:M(2),title:'1 เดือน: ตับอักเสบบี เข็ม 2 (เฉพาะแม่เป็นพาหะ)',why:'ให้เฉพาะทารกที่แม่มีผลตรวจไวรัสตับอักเสบบีเป็นบวก แพทย์จะกำหนดตารางพิเศษ',prevent:['ถ้าแม่ไม่ได้เป็นพาหะ เข็มนี้ไม่ต้องฉีด ติ๊ก "ไม่ต้องฉีด" ได้'],prep:VAX_PREP,optionalSkip:true},
+ {id:'v2m',type:'vax',start:M(2),due:M(2),end:M(2)+30,title:'2 เดือน: DTP-HB-Hib 1 · โปลิโอฉีด (IPV) 1 · โรต้า 1 · ปอดอักเสบ (PCV) 1',why:'ชุดแรกของวัคซีนป้องกันคอตีบ บาดทะยัก ไอกรน ตับอักเสบบี ฮิบ โปลิโอ ท้องเสียจากโรต้า และเชื้อนิวโมคอคคัส วัคซีนโรต้าเข็มแรกต้องได้ก่อนอายุ 15 สัปดาห์',prevent:VAX_CARE,prep:VAX_PREP,alert:'วัคซีน 2 เดือน (DTP-HB-Hib, IPV, โรต้า, PCV)'},
+ {id:'v4m',type:'vax',start:M(4),due:M(4),end:M(4)+30,title:'4 เดือน: DTP-HB-Hib 2 · IPV 2 · โรต้า 2 · PCV 2',why:'เข็มกระตุ้นต่อจากชุด 2 เดือน ห่างจากชุดแรกอย่างน้อย 4 สัปดาห์',prevent:VAX_CARE,prep:VAX_PREP,alert:'วัคซีน 4 เดือน (DTP-HB-Hib, IPV, โรต้า, PCV)'},
+ {id:'v6m',type:'vax',start:M(6),due:M(6),end:M(6)+30,title:'6 เดือน: DTP-HB-Hib 3 · โปลิโอหยอด (OPV) · โรต้า 3 (เฉพาะชนิด 3 ครั้ง)',why:'ปิดชุดวัคซีนพื้นฐานขวบปีแรก ถ้าใช้วัคซีนโรต้าชนิด 2 ครั้ง จะไม่มีเข็มที่ 3',prevent:VAX_CARE,prep:VAX_PREP,alert:'วัคซีน 6 เดือน (DTP-HB-Hib 3, OPV, โรต้า 3)'},
+ {id:'vflu1',type:'vax',start:M(6),due:M(6),end:M(7)+30,title:'6 เดือน: ไข้หวัดใหญ่ ครั้งแรก 2 เข็ม ห่างกัน 1 เดือน',why:'แนะนำปีละครั้งตั้งแต่ 6 เดือน ปีแรกที่ฉีดให้ 2 เข็มห่างกันราว 1 เดือน ปี 2569 ภาครัฐขยายสิทธิ์ให้เด็กอายุต่ำกว่า 5 ปี',prevent:['ฉีดพร้อมนัด 6 เดือนได้ แล้วนัดเข็มที่ 2 อีก 1 เดือน','ปีต่อไปฉีดปีละ 1 เข็ม ก่อนเข้าฤดูฝน'],prep:VAX_PREP,alert:'วัคซีนไข้หวัดใหญ่ครั้งแรก (2 เข็ม ห่างกัน 1 เดือน)'},
+ {id:'v9m',type:'vax',start:M(9),due:M(9),end:M(9)+45,title:'9 เดือน: หัด คางทูม หัดเยอรมัน (MMR) 1',why:'ฉีดก่อนอายุนี้ภูมิจากแม่ที่เหลืออยู่อาจขัดขวางการสร้างภูมิ แพทย์อาจปรับเวลาถ้ามีการระบาด',prevent:VAX_CARE.concat(['ไข้หรือผื่นจาง ๆ อาจเกิดได้ราว 1–2 สัปดาห์หลังฉีด']),prep:VAX_PREP,alert:'วัคซีน 9 เดือน (MMR 1)'},
+ {id:'v12m',type:'vax',start:M(12),due:M(12),end:M(12)+45,title:'1 ปี: ไข้สมองอักเสบเจอี ชนิดเชื้อเป็น (LAJE) 1 · PCV เข็มกระตุ้น',why:'ตารางภาครัฐ 2569 ให้ PCV ที่ 2, 4 และ 12 เดือน บางแห่งใช้ JE ชนิดเชื้อตายแทน จำนวนเข็มจะต่างกัน',prevent:VAX_CARE,prep:VAX_PREP,alert:'วัคซีน 1 ปี (LAJE 1, PCV กระตุ้น)'},
+ {id:'v18m',type:'vax',start:M(18),due:M(18),end:M(18)+45,title:'1 ปี 6 เดือน: DTP 4 · OPV 4 · MMR 2',why:'เข็มกระตุ้นคอตีบ บาดทะยัก ไอกรน โปลิโอ และ MMR เข็มที่สอง',prevent:VAX_CARE,prep:VAX_PREP,alert:'วัคซีน 18 เดือน (DTP 4, OPV 4, MMR 2)'},
+ {id:'v30m',type:'vax',start:M(30),due:M(30),end:M(30)+60,title:'2 ปี 6 เดือน: ไข้สมองอักเสบเจอี (LAJE) 2',why:'เข็มกระตุ้นเจอี ตรวจในสมุดว่าเข็มก่อนเป็นชนิดเชื้อเป็นหรือเชื้อตาย เพราะมีผลต่อเข็มถัดไป',prevent:VAX_CARE,prep:VAX_PREP,alert:'วัคซีน 2 ปี 6 เดือน (LAJE 2)'},
+ {id:'vnext',type:'vax',start:1080,due:M(48),end:M(48),title:'หลัง 3 ขวบ: DTP 5 + OPV 5 ตอนอายุ 4 ปี',why:'นัดถัดไปของวัคซีนพื้นฐานหลังพ้น 3 ขวบ',prevent:['ระหว่างนี้ยังฉีดไข้หวัดใหญ่ปีละครั้ง'],prep:['สมุดบันทึกสุขภาพแม่และเด็ก'],noTrack:true},
+ // optional / additional
+ {id:'orsv',type:'vaxopt',start:0,due:0,end:M(8),title:'ภูมิคุ้มกันสำเร็จรูป RSV (Nirsevimab) สำหรับทารกขวบปีแรก',why:'ไม่ใช่วัคซีน แต่เป็นภูมิคุ้มกันสำเร็จรูปป้องกัน RSV ที่ทำให้ปอดอักเสบในทารก ฤดู RSV ในไทยราว ส.ค.–ก.พ. ปรึกษากุมารแพทย์ว่าเหมาะกับน้องหรือไม่',prevent:['ล้างมือก่อนอุ้มน้อง','เลี่ยงคนที่เป็นหวัดและที่แออัดช่วงฤดูระบาด'],prep:['ถามแพทย์ในนัดครั้งถัดไป']},
+ {id:'oev71',type:'vaxopt',start:M(6),due:M(6),end:M(60),title:'ตั้งแต่ 6 เดือน: มือเท้าปาก EV71 (2 เข็ม ห่างกัน 1 เดือน)',why:'ป้องกันโรคมือเท้าปากชนิดรุนแรงจากเชื้อ EV71 ซึ่งระบาดมากช่วงฤดูฝน โดยเฉพาะเด็กที่ไปเนอสเซอรี่',prevent:['ล้างมือบ่อย ทำความสะอาดของเล่น'],prep:['ถามราคาและวันนัดกับโรงพยาบาล']},
+ {id:'ohepa',type:'vaxopt',start:M(12),due:M(12),end:M(24),title:'ตั้งแต่ 1 ปี: ตับอักเสบเอ (2 เข็ม ห่างกัน 6–12 เดือน)',why:'ป้องกันตับอักเสบเอที่ติดจากอาหารหรือน้ำปนเปื้อน',prevent:['ล้างมือก่อนกินและหลังเข้าห้องน้ำ'],prep:VAX_PREP.slice(0,1)},
+ {id:'ovar',type:'vaxopt',start:M(12),due:M(12),end:M(15),title:'12–15 เดือน: อีสุกอีใส เข็ม 1 (เข็ม 2 ตามที่แพทย์นัด)',why:'ป้องกันอีสุกอีใสและภาวะแทรกซ้อน',prevent:['อาจมีไข้หรือตุ่มเล็กน้อยหลังฉีด 1–3 สัปดาห์'],prep:VAX_PREP.slice(0,1)},
+ {id:'oden',type:'vaxopt',start:1060,due:M(48),end:M(48),title:'ตั้งแต่ 4 ปี: ไข้เลือดออก (2 เข็ม ห่างกัน 3 เดือน)',why:'วัคซีนเสริมที่ฉีดได้เมื่ออายุ 4 ปีขึ้นไป',prevent:['ระหว่างนี้ป้องกันยุงกัด ใช้มุ้ง และกำจัดแหล่งน้ำขัง'],prep:['มุ้ง','ยากันยุงที่ใช้กับเด็กได้ตามอายุ'],noTrack:true},
+ // ---------- PURPLE crying ----------
+ {id:'p1',type:'purple',start:14,end:34,title:'เริ่มช่วงร้องมาก (PURPLE crying)',why:'ทารกปกติจะร้องมากขึ้นเรื่อยๆ ตั้งแต่ราว 2 สัปดาห์ มักร้องโดยไม่มีสาเหตุชัด ปลอบยาก และหนักช่วงบ่ายถึงค่ำ',prevent:['ตรวจสาเหตุพื้นฐานก่อน: หิว ผ้าอ้อม ลม ร้อนหรือหนาว','ใช้ 5S: ห่อตัว อุ้มตะแคงหรือคว่ำบนแขน (ขณะอุ้มเท่านั้น) ทำเสียงชู่ว์ โยกเบาๆ ให้ดูด','พ่อแม่วางแผนแบ่งเวรช่วงเย็นไว้ล่วงหน้า'],prep:['ผ้าห่อตัว','เครื่อง white noise หรือแอปเสียง','เป้หรือผ้าอุ้มเด็ก','จดเบอร์สายด่วนสุขภาพจิต 1323 ไว้สำหรับวันที่เครียดมาก'],alert:'น้องกำลังเข้าช่วงร้องมาก (PURPLE crying) เป็นเรื่องปกติของวัยนี้'},
+ {id:'p2',type:'purple',start:35,end:70,title:'พีคของการร้อง (เดือนที่ 2)',why:'การร้องมักหนักที่สุดในเดือนที่ 2 บางคนร้องรวมหลายชั่วโมงต่อวันก็ยังปกติ ถ้าเครียด วางน้องในที่ปลอดภัยแล้วออกไปพักได้',prevent:['ห้ามเขย่าเด็กเด็ดขาด ไม่ว่าจะเครียดแค่ไหน','ถ้าคุมอารมณ์ไม่อยู่ วางน้องนอนหงายในเปลแล้วออกไปพัก 5–10 นาที','ดูช่วงตื่น 45–75 นาที เด็กง่วงเกินจะร้องมากขึ้น','ร้องเสียงแหลมผิดปกติ มีไข้ ซึม หรือไม่กินนม ให้พบแพทย์'],prep:['คนช่วยดูแลช่วงเย็น','ที่อุดหูสำหรับผู้ใหญ่ที่ต้องพัก (ให้อีกคนดูน้อง)'],alert:'น้องเข้าช่วงพีคของการร้อง ห้ามเขย่า ถ้าเครียดให้วางน้องในที่ปลอดภัยแล้วพัก'},
+ {id:'p3',type:'purple',start:71,end:150,title:'ช่วงร้องมากค่อยๆ ลดลง (จบราว 3–5 เดือน)',why:'การร้องมักลดลงหลังเดือนที่ 2 และจบราว 3–5 เดือน',prevent:['ถ้าการร้องกลับเพิ่มขึ้นหลัง 4 เดือน หรือมีอาการผิดปกติร่วม ให้ปรึกษาแพทย์'],prep:[],alert:'ช่วงร้องมากกำลังลดลง ถ้าน้องยังร้องหนักขึ้นเรื่อยๆ ให้ปรึกษาแพทย์'},
+ // ---------- sleep regressions ----------
+ {id:'s4',type:'sleep',start:105,end:150,title:'Sleep regression 4 เดือน',why:'ช่วงราว 4 เดือน วงจรการนอนของทารกเปลี่ยนเป็นแบบหลับตื้นสลับหลับลึกเหมือนผู้ใหญ่ น้องจึงตื่นกลางคืนบ่อยขึ้นและงีบสั้นลง มักเป็นราว 2–6 สัปดาห์ และเป็นการเปลี่ยนแปลงถาวร',prevent:['เริ่ม routine ก่อนนอนแบบเดิมทุกคืน 20–30 นาที เช่น อาบน้ำ ใส่ชุดนอน ให้นม ร้องเพลง','วางลงตอนง่วงแต่ยังไม่หลับ ให้น้องฝึกหลับเอง','ห้องนอนมืดและเงียบ เปิด white noise เบาๆ ห่างเปลอย่างน้อย 2 เมตร','ช่วงตื่นราว 75–120 นาที อย่าให้ตื่นนานจนง่วงเกิน','เลิกห่อตัวเมื่อน้องเริ่มพยายามพลิกตัว เปลี่ยนเป็นถุงนอน'],prep:['ถุงนอนเด็ก (sleep sack) แทนผ้าห่อ','ม่านทึบแสง','เครื่อง white noise','baby monitor','ไฟกลางคืนสีส้มแบบหรี่ได้'],alert:'ใกล้ช่วง sleep regression 4 เดือน เริ่ม routine ก่อนนอนแบบเดิมทุกคืนตั้งแต่วันนี้',alertNow:'น้องเข้าช่วง sleep regression 4 เดือน (มักเป็น 2–6 สัปดาห์) คง routine เดิมทุกคืน วางลงตอนง่วงแต่ยังไม่หลับ',lead:7},
+ {id:'s6',type:'sleep',start:M(6)-5,end:M(6)+20,title:'ช่วง 6 เดือน: ตารางงีบเปลี่ยน ฟันเริ่มขึ้น',why:'หลายคนเรียกว่า regression 6 เดือน มักเป็นเพราะตารางงีบไม่ตรงกับช่วงตื่นที่ยาวขึ้น ร่วมกับฟันขึ้นและการเริ่มอาหาร',prevent:['ปรับช่วงตื่นเป็นราว 2–2.5 ชั่วโมง','งีบ 3 ครั้งต่อวัน แล้วค่อยลดเหลือ 2'],prep:['ยางกัดแบบแช่เย็น (ไม่ใช่แช่แข็ง)'],lead:5},
+ {id:'s8',type:'sleep',start:M(8),end:M(10),title:'Sleep regression 8–10 เดือน',why:'น้องเริ่มคลาน เกาะยืน และติดพ่อแม่ (separation anxiety) จึงตื่นกลางคืนบ่อย ยืนในเปลแล้วนั่งลงเองไม่ได้ และเปลี่ยนจาก 3 งีบเป็น 2 งีบ',prevent:['ให้ฝึกคลานและเกาะยืนตอนกลางวันเยอะๆ','เล่นจ๊ะเอ๋ บอกลาทุกครั้งก่อนออกจากห้อง ไม่แอบหนี','คง routine เดิม ตอบสนองสั้นๆ อย่าเริ่มนิสัยใหม่ที่ไม่อยากให้ติด','ปรับเป็น 2 งีบต่อวัน'],prep:['ลดระดับฟูกในเปลก่อนน้องเกาะยืนได้','ยางกัด'],alert:'ใกล้ช่วง sleep regression 8–10 เดือน ลดระดับฟูกเปลและคง routine เดิม',alertNow:'น้องอยู่ในช่วง sleep regression 8–10 เดือน ฝึกคลานและเกาะยืนตอนกลางวัน และคง routine เดิม',lead:7},
+ {id:'s12',type:'sleep',start:M(12)-5,end:M(13),title:'ช่วง 1 ขวบ: หัดเดิน ต้านการงีบรอบสอง',why:'ตื่นเต้นกับการหัดเดินและคำแรก บางวันไม่ยอมงีบรอบสอง แต่ส่วนใหญ่ยังต้องงีบ 2 ครั้งไปจนราว 15–18 เดือน',prevent:['อย่าเพิ่งตัดเหลือ 1 งีบเร็วเกินไป','ให้ได้ใช้พลังและออกไปข้างนอกตอนกลางวัน'],prep:['ตุ๊กตาผ้าคู่นอนชิ้นเล็กใช้ได้หลัง 12 เดือน'],lead:5},
+ {id:'s18',type:'sleep',start:M(18)-10,end:M(18)+30,title:'Sleep regression 18 เดือน',why:'อยากทำเอง ต่อต้านเวลานอน ฟันกรามขึ้น ติดพ่อแม่อีกรอบ และเปลี่ยนเหลือ 1 งีบ มักเป็นราว 2–6 สัปดาห์',prevent:['ให้เลือกเรื่องเล็กๆ เช่น ชุดนอนหรือนิทาน','ขอบเขตชัดเจน ทำ routine เหมือนเดิมทุกคืน','งีบ 1 ครั้งหลังมื้อกลางวัน'],prep:['นาฬิกาไฟบอกเวลาตื่น (ok-to-wake clock)','หนังสือนิทานก่อนนอน'],alert:'ใกล้ช่วง sleep regression 18 เดือน ให้น้องได้เลือกเรื่องเล็กๆ และคง routine เดิม',alertNow:'น้องอยู่ในช่วง sleep regression 18 เดือน ให้เลือกเรื่องเล็กๆ ขอบเขตชัด และคง routine เดิม',lead:7},
+ {id:'s24',type:'sleep',start:M(24)-10,end:M(24)+30,title:'ช่วง 2 ขวบ: กลัวความมืด เปลี่ยนจากเปลเป็นเตียง',why:'จินตนาการมากขึ้น เริ่มกลัวความมืด และเจอการเปลี่ยนแปลงใหญ่ เช่น ย้ายเตียง ฝึกขับถ่าย หรือมีน้อง',prevent:['ย้ายจากเปลเป็นเตียงเมื่อจำเป็นจริง เช่น ปีนเปลออกมา','รับฟังความกลัว ไม่ล้อ ใช้ไฟกลางคืนหรี่ๆ','อย่าเปลี่ยนหลายอย่างพร้อมกัน'],prep:['ไฟกลางคืนสีอุ่น','ราวกันตกข้างเตียง'],lead:7},
+ {id:'s36',type:'sleep',start:M(33),end:M(40),title:'ช่วง 3 ขวบ: เริ่มเลิกงีบกลางวัน',why:'บางคนเริ่มไม่งีบกลางวัน ถ้าเลิกงีบ ให้เลื่อนเวลานอนกลางคืนเร็วขึ้นแทน',prevent:['จัด "เวลาเงียบ" 30–60 นาทีแทนการงีบ','เข้านอนเร็วขึ้นในวันที่ไม่ได้งีบ'],prep:[],lead:7},
+ // ---------- development & safety ----------
+ {id:'cg3w',type:'care',start:14,end:24,title:'Growth spurt ราว 2–3 สัปดาห์',why:'กินถี่ขึ้น 1–3 วัน เพื่อกระตุ้นให้เต้าผลิตน้ำนมเพิ่ม',prevent:['ให้นมตามที่น้องขอ'],prep:['ขวดน้ำและของว่างใกล้มุมให้นม']},
+ {id:'cg6w',type:'care',start:35,end:49,title:'Growth spurt ราว 6 สัปดาห์',why:'กินแล้วขอกินอีก งอแงขึ้น 2–3 วัน',prevent:['ให้นมตามที่ขอ ไม่ต้องเพิ่มนมขวดต่อมื้อแบบก้าวกระโดด'],prep:[]},
+ {id:'cear',type:'care',start:0,end:42,title:'เช็กหูผิดรูปก่อน 6 สัปดาห์',why:'ช่วงแรกเกิดกระดูกอ่อนหูยังนิ่ม ถ้าหูพับหรือผิดรูป ดัดด้วยอุปกรณ์ได้โดยไม่ต้องผ่าตัด แต่ควรเริ่มก่อนราว 6 สัปดาห์',prevent:['ถ่ายรูปหูทั้งสองข้างให้แพทย์ดู'],prep:[]},
+ {id:'cg3m',type:'care',start:84,end:98,title:'Growth spurt ราว 3 เดือน',why:'กินถี่และงอแงขึ้นช่วงสั้นๆ',prevent:['ให้นมตามที่ขอ'],prep:[]},
+ {id:'croll',type:'care',start:105,end:M(6),title:'เริ่มพลิกตัว: เลิกห่อตัว ระวังตกที่สูง',why:'ทารกมักเริ่มพลิกตัวช่วง 4–6 เดือน ถ้ายังห่อตัวอยู่แล้วพลิกคว่ำ จะเสี่ยงหายใจไม่ออก',prevent:['เลิกห่อตัวทันทีเมื่อเห็นน้องพยายามพลิก','ไม่วางน้องบนเตียงผู้ใหญ่หรือโต๊ะเปลี่ยนผ้าอ้อมโดยไม่มีมือจับ','วางนอนหงายเสมอ ถ้าน้องพลิกเองได้ทั้งสองทางแล้ว ปล่อยให้อยู่ท่าที่น้องเลือกได้'],prep:['ถุงนอนเด็ก','แผ่นรองเปลี่ยนผ้าอ้อมบนพื้น'],alert:'น้องใกล้วัยพลิกตัว เตรียมเลิกห่อตัวและเปลี่ยนเป็นถุงนอน',alertNow:'น้องอยู่ในวัยเริ่มพลิกตัว เลิกห่อตัวเมื่อเห็นน้องพยายามพลิก และอย่าวางน้องบนที่สูงโดยไม่มีมือจับ',lead:7},
+ {id:'csolid',type:'care',start:M(6)-14,end:M(7),title:'เริ่มอาหารตามวัยเมื่อ 6 เดือน',why:'WHO แนะนำนมแม่อย่างเดียว 6 เดือน แล้วเริ่มอาหารตามวัยควบคู่นม',prevent:['เริ่มทีละอย่าง สังเกตอาการแพ้ 2–3 วัน','อาหารที่มักแพ้ เช่น ไข่ ถั่วลิสงบดละเอียด เริ่มได้ในช่วงเริ่มอาหาร ถ้าน้องมีผื่นภูมิแพ้รุนแรงให้ปรึกษาแพทย์ก่อน','ห้ามน้ำผึ้งก่อน 1 ขวบ ไม่ปรุงเกลือหรือน้ำตาล','ห้ามถั่วทั้งเม็ด องุ่นทั้งลูก ไส้กรอกท่อน เพราะสำลักได้','เสริมอาหารที่มีธาตุเหล็ก เช่น ตับ เนื้อสัตว์ ไข่แดง'],prep:['เก้าอี้กินข้าวเด็ก','ช้อนซิลิโคนปลายนิ่ม','ผ้ากันเปื้อน','ถาดน้ำแข็งสำหรับแช่อาหารบด','แก้วหัดดื่ม'],alert:'เตรียมอุปกรณ์เริ่มอาหารตามวัยให้พร้อมก่อนครบ 6 เดือน',lead:14},
+ {id:'cteeth',type:'care',start:M(5),end:M(12),title:'ฟันซี่แรก (มักราว 6 เดือน)',why:'ฟันขึ้นได้ตั้งแต่ราว 4–15 เดือน น้องอาจน้ำลายไหล คันเหงือก งอแง',prevent:['แปรงฟันวันละ 2 ครั้งตั้งแต่ซี่แรก ใช้ยาสีฟันฟลูออไรด์ปริมาณเท่าเมล็ดข้าวสาร','พาไปหาหมอฟันครั้งแรกเมื่อฟันขึ้นหรือภายใน 1 ขวบ','ไม่ปล่อยให้หลับคาขวดนม'],prep:['แปรงสีฟันเด็กหรือผ้าก๊อซ','ยาสีฟันฟลูออไรด์สำหรับเด็ก','ยางกัด']},
+ {id:'cfirst',type:'care',start:M(6),end:M(36),title:'เรียนปฐมพยาบาลสำลักและ CPR เด็ก',why:'เมื่อเริ่มกินอาหารและหยิบของเข้าปาก ความเสี่ยงสำลักเพิ่มขึ้น',prevent:['เก็บของชิ้นเล็กให้พ้นมือ','ให้น้องนั่งกินเสมอและมีผู้ใหญ่อยู่ด้วย'],prep:['คอร์สปฐมพยาบาลเด็กของโรงพยาบาล','จดเบอร์ฉุกเฉิน 1669 ไว้ข้างโทรศัพท์'],lead:14,alert:'ช่วงนี้เหมาะจะเรียนปฐมพยาบาลสำลักและ CPR เด็ก'},
+ {id:'cdspm9',type:'care',start:M(9),end:M(9)+30,title:'คัดกรองพัฒนาการ 9 เดือน (DSPM)',why:'กระทรวงสาธารณสุขคัดกรองพัฒนาการช่วงวัยสำคัญที่ 9, 18, 30 และ 42 เดือน มักทำพร้อมนัดวัคซีน',prevent:['ใช้คู่มือเฝ้าระวังและส่งเสริมพัฒนาการ (DSPM) ในสมุดสีชมพูฝึกน้องที่บ้าน'],prep:['สมุดบันทึกสุขภาพแม่และเด็ก']},
+ {id:'cproof',type:'care',start:M(7),end:M(10),title:'คลานได้แล้ว: ทำบ้านให้ปลอดภัย',why:'น้องเริ่มคลาน เกาะยืน และหยิบทุกอย่างเข้าปาก',prevent:['ยึดตู้และชั้นติดผนังกันล้มทับ','เก็บยา น้ำยาทำความสะอาด และของมีคมไว้สูงหรือล็อก','ไม่ทิ้งถังน้ำหรือกะละมังที่มีน้ำไว้ ทารกจมน้ำได้แม้น้ำตื้น'],prep:['ที่ปิดปลั๊กไฟ','ประตูกั้นบันไดหรือห้องครัว','ตัวล็อกตู้และลิ้นชัก','ยางกันกระแทกมุมโต๊ะ'],alert:'น้องใกล้วัยคลาน เตรียมทำบ้านให้ปลอดภัย',lead:14},
+ {id:'cfever',type:'care',start:M(6),end:M(36),title:'รู้จักไข้ชัก (6 เดือน–5 ปี)',why:'เด็กบางคนชักเมื่อไข้ขึ้นเร็ว มักหยุดเองภายในไม่กี่นาที',prevent:['ถ้าชัก: จับนอนตะแคงบนพื้นเรียบ ห้ามงัดปากหรือใส่อะไรในปาก จับเวลา','ชักนานเกิน 5 นาที หรือชักครั้งแรก ให้โทร 1669 หรือไปโรงพยาบาล'],prep:['ปรอทวัดไข้','ยาลดไข้ตามขนาดที่แพทย์แนะนำ']},
+ {id:'cwalk',type:'care',start:M(11),end:M(18),title:'หัดเดิน (ส่วนใหญ่ 9–18 เดือน)',why:'ก้าวแรกมักราว 1 ขวบ ในบ้านเดินเท้าเปล่าช่วยการทรงตัว',prevent:['ถ้ายังเดินไม่ได้เมื่อ 18 เดือน ให้ปรึกษาแพทย์'],prep:['รองเท้าพื้นนิ่มสำหรับนอกบ้าน']},
+ {id:'cmilk',type:'care',start:M(12),end:M(18),title:'1 ขวบ: นมวัว เลิกขวด',why:'หลัง 1 ขวบดื่มนมวัวรสจืดได้ถ้าไม่ได้กินนมแม่ ควรเลิกขวดนมราว 12–18 เดือน ส่วนนมแม่ให้ต่อได้ถึง 2 ปีหรือนานกว่า',prevent:['เปลี่ยนจากขวดเป็นแก้ว','อาหารหลัก 3 มื้อ นมเป็นอาหารเสริม'],prep:['แก้วหัดดื่ม'],lead:14,alert:'ใกล้ 1 ขวบ เตรียมเปลี่ยนจากขวดเป็นแก้ว'},
+ {id:'cscreen',type:'care',start:M(12),end:M(24),title:'งดหน้าจอก่อน 2 ขวบ',why:'WHO แนะนำไม่ให้เด็กอายุ 1 ปีดูหน้าจอ และอายุ 2 ปีดูไม่เกินวันละ 1 ชั่วโมง วิดีโอคอลกับครอบครัวยกเว้นได้',prevent:['อ่านนิทาน คุย เล่นด้วยกันแทน'],prep:['หนังสือภาพผ้าหรือกระดาษแข็ง']},
+ {id:'cdspm18',type:'care',start:M(18),end:M(18)+30,title:'คัดกรองพัฒนาการ 18 เดือน',why:'ช่วงสำคัญของภาษาและการสื่อสาร ควรพูดคำที่มีความหมายได้หลายคำ ชี้สิ่งที่สนใจ และตอบเมื่อเรียกชื่อ',prevent:['ไม่พูดคำเดี่ยวเมื่อ 16 เดือน ไม่ชี้ ไม่สบตา หรือพัฒนาการถดถอย ให้ปรึกษาแพทย์'],prep:['สมุดบันทึกสุขภาพแม่และเด็ก']},
+ {id:'ctantrum',type:'care',start:M(18),end:M(36),title:'วัยต่อต้าน อาละวาด',why:'อยากทำเองแต่ยังพูดไม่ได้ดังใจ จึงหงุดหงิดง่าย เป็นพัฒนาการปกติ',prevent:['ใจเย็น ตั้งชื่ออารมณ์ให้น้อง เช่น "หนูโกรธใช่ไหม"','ให้เลือกระหว่าง 2 ทาง','ชมเมื่อทำดี ไม่ตี'],prep:[]},
+ {id:'cdspm30',type:'care',start:M(30),end:M(30)+30,title:'คัดกรองพัฒนาการ 30 เดือน',why:'ช่วง 2 ปีควรพูดประโยคสั้น 2 คำ เช่น "กินนม" ทำตามคำสั่งง่ายๆ และเล่นสมมติ',prevent:['ไม่พูด 2 คำต่อกันเมื่อ 2 ขวบ ให้ปรึกษาแพทย์'],prep:['สมุดบันทึกสุขภาพแม่และเด็ก']},
+ {id:'cpotty',type:'care',start:M(24),end:M(36),title:'ฝึกขับถ่ายเมื่อพร้อม (มัก 2–3 ปี)',why:'เริ่มเมื่อน้องบอกได้ว่าปวด ผ้าอ้อมแห้งได้นาน 2 ชั่วโมง และสนใจห้องน้ำ',prevent:['ไม่บังคับหรือดุ','อย่าเริ่มช่วงที่มีการเปลี่ยนแปลงใหญ่'],prep:['กระโถนเด็กหรือฐานรองชักโครก','บันไดเหยียบ','กางเกงฝึกขับถ่าย']},
+ {id:'cnursery',type:'care',start:M(30),end:M(36),title:'เตรียมเข้าเนอสเซอรี่หรืออนุบาล',why:'เด็กที่เริ่มเข้ากลุ่มมักป่วยบ่อยขึ้นช่วงแรก และเสี่ยงมือเท้าปากในฤดูฝน',prevent:['ตรวจว่าวัคซีนครบ','ฝึกแยกจากพ่อแม่ทีละน้อย'],prep:['กระเป๋าและชุดสำรอง','ป้ายชื่อติดของใช้'],lead:30,alert:'ใกล้วัยเข้าเนอสเซอรี่ ตรวจวัคซีนและเริ่มฝึกแยกจากพ่อแม่'},
+ {id:'ccar',type:'care',start:0,end:M(36),title:'คาร์ซีทหันหลังให้นานที่สุด',why:'นั่งหันหลังปลอดภัยที่สุดสำหรับเด็กเล็ก ใช้ต่อไปจนน้ำหนักหรือส่วนสูงเกินที่คาร์ซีทรองรับ',prevent:['ไม่อุ้มน้องนั่งตักในรถ','ไม่ใส่เสื้อหนาใต้สายรัด'],prep:['คาร์ซีทที่เหมาะกับน้ำหนักและอายุ']}
+];
+/* ---------------- how-to: steps for each event, and how to use each prepared item ---------------- */
+const VAX_STEPS=['1–2 สัปดาห์ก่อน: โทรนัดโรงพยาบาลหรือ รพ.สต. และถามว่าวันนั้นฉีดตัวไหนบ้าง','คืนก่อนฉีด: วัดไข้ จัดกระเป๋าตามรายการด้านล่าง','ที่โรงพยาบาล: ยื่นสมุด แจ้งประวัติแพ้และอาการหลังฉีดครั้งก่อน','ตอนฉีด: อุ้มแนบอก ให้ดูดนมหรือพูดปลอบ','หลังฉีด: นั่งรอสังเกตอาการราว 30 นาทีก่อนกลับ','48 ชั่วโมงแรก: วัดไข้เมื่อตัวร้อน ประคบเย็นจุดที่บวม ให้นมบ่อยขึ้น ให้ยาลดไข้เฉพาะตามที่แพทย์บอก','ติ๊ก "บันทึกว่าฉีดแล้ว" ในแอป และจดนัดถัดไป'];
+const ROTA_STEP='ถ้าได้โรต้า: ล้างมือให้สะอาดหลังเปลี่ยนผ้าอ้อม 1–2 สัปดาห์ ถ้าร้องปวดเป็นพักๆ อาเจียนมาก หรือถ่ายมีเลือดปน ให้ไปโรงพยาบาลทันที';
+const OPT_STEPS=['ถามกุมารแพทย์ในนัดครั้งถัดไปว่าเหมาะกับน้องหรือไม่ ราคาเท่าไร และฉีดวันเดียวกับวัคซีนหลักได้ไหม','นัดล่วงหน้าอย่างน้อย 1 สัปดาห์ เพราะบางแห่งต้องสั่งวัคซีน','หลังฉีดรอสังเกตอาการราว 30 นาที','บันทึกในแอป ถ้าตัดสินใจไม่ฉีดให้กด "ไม่ต้องฉีด"'];
+const STEPS={
+ v0:['เปิดสมุดสีชมพู ดูช่อง BCG และตับอักเสบบีว่ามีวันที่ฉีดครบ','ดูแลแผล BCG ด้วยน้ำสะอาด ซับให้แห้ง ไม่แกะ ไม่บีบ','ถ้าต่อมน้ำเหลืองรักแร้โตหรือแผลไม่หายนานหลายเดือน ให้แพทย์ดู'],
+ v1m:['ดูผลตรวจไวรัสตับอักเสบบีของคุณแม่ในสมุดฝากครรภ์','ถ้าผลเป็นลบ กด "ไม่ต้องฉีด"','ถ้าผลเป็นบวก ไปตามนัดที่แพทย์กำหนด ห้ามเลื่อน'],
+ v2m:VAX_STEPS.concat([ROTA_STEP,'ถ้าอายุเกิน 15 สัปดาห์แล้วยังไม่ได้โรต้าเข็มแรก ให้ถามแพทย์ก่อน โดยทั่วไปจะไม่เริ่มให้แล้ว วัคซีนตัวอื่นยังฉีดตามหลังได้']),
+ v4m:VAX_STEPS.concat([ROTA_STEP]),v6m:VAX_STEPS.concat([ROTA_STEP]),vflu1:VAX_STEPS.concat(['นัดเข็มที่ 2 อีก 1 เดือนก่อนออกจากโรงพยาบาล']),
+ v9m:VAX_STEPS.concat(['ช่วง 1–2 สัปดาห์หลังฉีด ถ้ามีไข้หรือผื่นจางๆ ให้เช็ดตัวและดูอาการ ถ้าไข้สูงหรือซึมให้พบแพทย์']),v12m:VAX_STEPS,v18m:VAX_STEPS,v30m:VAX_STEPS,vflu:VAX_STEPS,
+ orsv:['ถามกุมารแพทย์ว่าน้องควรได้หรือไม่ โดยเฉพาะก่อนหรือระหว่างฤดูระบาด','ให้ทุกคนล้างมือก่อนอุ้มน้อง คนเป็นหวัดใส่หน้ากากหรืองดอุ้ม','ถ้าหายใจเร็ว อกบุ๋ม ปีกจมูกบาน หรือกินนมได้น้อยกว่าครึ่ง ให้ไปโรงพยาบาลทันที'],
+ oev71:OPT_STEPS,ohepa:OPT_STEPS,ovar:OPT_STEPS,
+ p1:['ไล่เช็กสาเหตุทีละข้อ: หิว ผ้าอ้อม ลม ร้อนหรือหนาว มีไข้','ห่อตัวให้กระชับช่วงแขน แต่หลวมช่วงสะโพก','อุ้มแนบอก ทำเสียงชู่ว์ใกล้ๆ แล้วโยกช้าๆ ประคองศีรษะและคอเสมอ','ลองวิธีละ 5 นาที ถ้าไม่ได้ผลค่อยเปลี่ยน','กดบันทึกในแอปว่าวิธีไหนได้ผล ครั้งต่อไปจะได้เริ่มจากวิธีนั้น'],
+ p2:['ก่อน 5 โมงเย็น: กินข้าว อาบน้ำ เตรียมนมให้เสร็จ เพราะช่วงร้องมักเริ่มเย็นถึงค่ำ','แบ่งเวรคนละ 30–60 นาที อีกคนออกไปพักนอกห้อง','ลดแสงและเสียง ห่อตัว อุ้มแนบอก โยกช้าๆ','ถ้าเริ่มโมโห: วางน้องนอนหงายในเปลที่ไม่มีของ ปิดประตู พัก 5–10 นาที แล้วกลับมาดู','ถ้ารับมือไม่ไหวหลายวันติดกัน บอกคนในบ้านหรือโทร 1323'],
+ p3:['ดูแท็บประวัติว่าจำนวนครั้งที่ร้องต่อวันลดลงหรือไม่','ค่อยๆ ลดการอุ้มโยกจนหลับ เปลี่ยนเป็นวางตอนง่วง','ถ้าร้องเพิ่มขึ้นหรือมีอาการอื่นร่วม ให้พบแพทย์'],
+ s4:['สัปดาห์แรก: กำหนดเวลาเข้านอนเดิมทุกคืน เช่น 1 ทุ่มครึ่ง','30 นาทีก่อนนอน: หรี่ไฟ → เช็ดตัวหรืออาบน้ำ → ใส่ถุงนอน → ให้นม → เพลงเดิม 1 เพลง','วางน้องนอนหงายตอนตาปรือแต่ยังไม่หลับ','ถ้าขยับหรือร้องเบาๆ รอดู 1–2 นาทีก่อนเข้าไป ถ้าร้องจริงให้วางมือบนอกและทำเสียงชู่ว์ก่อนอุ้ม','ตื่นกลางคืน: ไฟหรี่ ไม่เล่น ให้นมถ้าหิว แล้ววางลงแบบเดิม','กลางวัน: ใช้การ์ดการนอนในแอป เริ่มกล่อมเมื่อแถบเข้าช่วงง่วง','ถ้าเกิน 6 สัปดาห์ยังไม่ดีขึ้น หรือน้ำหนักไม่ขึ้น ให้ปรึกษาแพทย์'],
+ s6:['ดูจากการ์ดการนอนว่าน้องเริ่มงอแงหลังตื่นกี่นาที แล้วเริ่มกล่อมก่อนถึงเวลานั้น 10–15 นาที','งีบสุดท้ายให้จบก่อนเวลานอนกลางคืนราว 2 ชั่วโมงขึ้นไป','ถ้าคันเหงือก ให้กัดยางเย็นก่อนเริ่มกล่อม'],
+ s8:['ก่อนถึงช่วงนี้: ลดฟูกเปลลงระดับต่ำสุด','กลางวันฝึกท่านั่งลงจากท่ายืน จับมือน้องค่อยๆ ย่อเข่า','เล่นจ๊ะเอ๋และเดินออกจากห้องสั้นๆ แล้วกลับมา ให้รู้ว่าพ่อแม่กลับมาเสมอ','กลางคืนถ้ายืนร้อง ให้จับนอนลง พูดประโยคเดิมสั้นๆ แล้วออกมา'],
+ s12:['คง 2 งีบไว้ ถ้าไม่ยอมหลับรอบสอง ให้อยู่ในห้องเงียบ 20–30 นาที','วันที่ไม่ได้งีบรอบสอง ให้เข้านอนเร็วขึ้น 30–60 นาที','ให้หัดเดินหรือเล่นนอกบ้านช่วงเช้าและบ่าย งดเล่นแรงก่อนนอน 1 ชั่วโมง'],
+ s18:['บอกล่วงหน้าทุกคืน: "อีก 5 นาทีเก็บของเล่นนะ"','ให้เลือก 1 อย่างจาก 2 อย่าง เช่น ชุดนอนสีไหน นิทานเล่มไหน','นิทาน 1–2 เล่ม กอด ปิดไฟ ลำดับเดิมทุกคืน','ถ้าเรียกหา ให้เข้าไปสั้นๆ พูดประโยคเดิม ไม่เปิดไฟ ไม่เล่นต่อ'],
+ s24:['ถามว่ากลัวอะไร รับฟัง แล้วเดินดูห้องด้วยกันก่อนปิดไฟ','ถ้าปีนเปลได้แล้ว ย้ายเป็นเตียงเตี้ยหรือวางฟูกกับพื้น','ก่อนย้ายเตียง ยึดตู้และชั้นติดผนัง ล็อกหน้าต่าง กั้นบันได','ถ้าลุกออกมา พากลับเตียงเงียบๆ ทุกครั้ง'],
+ s36:['ถ้ากลางวันไม่หลับหลายวันติดกันแต่ยังอารมณ์ดี ให้เปลี่ยนเป็นเวลาเงียบ','เวลาเงียบ: อยู่ในห้องกับหนังสือหรือตุ๊กตา 30–60 นาที','วันที่ไม่งีบ ให้เข้านอนเร็วขึ้นราว 1 ชั่วโมง'],
+ cg3w:['ให้นมเมื่อเห็นสัญญาณหิว ไม่ต้องรอให้ร้อง','นับผ้าอ้อมเปียกให้ได้ 6 ครั้งขึ้นไปต่อวัน','คุณแม่ดื่มน้ำทุกครั้งที่ให้นม และให้คนอื่นทำงานบ้านแทนช่วงนี้'],
+ cg6w:['ให้เข้าเต้าบ่อยขึ้น 2–3 วัน น้ำนมจะปรับตาม','ถ้ากินขวด เพิ่มจำนวนมื้อก่อนเพิ่มปริมาณ','ชั่งน้ำหนักสัปดาห์ละครั้ง'],
+ cg3m:['ให้นมตามที่ขอ 2–3 วัน','ให้กินในห้องเงียบ เพราะวัยนี้เริ่มวอกแวก','ชั่งน้ำหนักแล้วดูว่ายังตามเส้นเดิมในกราฟ'],
+ cear:['ถ่ายรูปหูสองข้างตอนไม่ได้นอนทับ','นัดกุมารแพทย์หรือ หู คอ จมูก โดยเร็ว','ไม่ใช้เทปดัดหูเอง'],
+ croll:['วันที่เห็นน้องบิดหรือพยายามพลิก: เลิกห่อตัวคืนนั้นเลย','เปลี่ยนเป็นถุงนอนแบบแขนออกทั้งสองข้าง ช่วงแรกอาจสะดุ้งตื่นบ่อย 3–7 คืน','เอาหมอน ผ้าห่ม ตุ๊กตา และเบาะกันกระแทกออกจากเปล','ย้ายที่เปลี่ยนผ้าอ้อมลงพื้น','ให้นอนคว่ำเล่นตอนตื่นวันละหลายรอบ รอบละ 3–5 นาที โดยมีคนเฝ้า'],
+ csolid:['ดูความพร้อม: ชันคอดี นั่งพิงได้ สนใจอาหาร ไม่ใช้ลิ้นดันช้อนออก','มื้อแรก: ข้าวบดละเอียดผสมน้ำซุปหรือนม 1–2 ช้อนชา ตอนน้องอารมณ์ดี','อาหารใหม่ทีละอย่าง สังเกตผื่น อาเจียน หรือถ่ายเหลว 2–3 วัน','เพิ่มจนได้ 1 มื้อเต็มต่อวัน แล้วเป็น 2 มื้อราว 8 เดือน และ 3 มื้อราว 9–12 เดือน','ให้นมต่อเหมือนเดิม','ถ้าปากหรือหน้าบวม หายใจลำบาก ให้โทร 1669 ทันที'],
+ cteeth:['ก่อนฟันขึ้น: เช็ดเหงือกด้วยผ้าก๊อซชุบน้ำสะอาดวันละ 1–2 ครั้ง','ฟันซี่แรกขึ้น: แปรงเช้าและก่อนนอน แล้วเช็ดฟองออก','คันเหงือก: ให้กัดยางเย็นหรือใช้นิ้วสะอาดนวดเหงือก','ไม่ใช้เจลชาทาเหงือกหรือสร้อยอำพัน','ไข้สูงไม่ใช่อาการของฟันขึ้น ให้หาสาเหตุอื่น'],
+ cfirst:['จองคอร์สให้พ่อ แม่ และคนเลี้ยงเรียนก่อนเริ่มอาหาร','ไอเสียงดัง: ปล่อยให้ไอเอง อย่าล้วงคอ','ไอไม่มีเสียง หน้าเขียว: ให้คนโทร 1669 แล้วช่วยทันที','ต่ำกว่า 1 ขวบ: คว่ำบนท่อนแขน หัวต่ำ ตบกลางหลัง 5 ครั้ง สลับกดหน้าอก 5 ครั้ง','ถ้าหมดสติ: เริ่ม CPR และทำต่อจนทีมมาถึง'],
+ cdspm9:['เปิดหน้าช่วงอายุ 9 เดือนในคู่มือ DSPM ลองทำกับน้องที่บ้านก่อนวันนัด','จดข้อที่ยังทำไม่ได้ไปบอกเจ้าหน้าที่','ข้อที่ไม่ผ่านให้ฝึกตามคู่มือ แล้วกลับไปประเมินซ้ำตามนัด (มักราว 1 เดือน)'],
+ cproof:['คลานสำรวจบ้านในระดับสายตาน้อง เก็บทุกอย่างที่เล็กกว่าแกนกระดาษทิชชู','ยึดตู้ ชั้น และทีวีติดผนัง','ติดประตูกั้นและตัวล็อกก่อนน้องคลานคล่อง','เทน้ำออกจากถังและกะละมังทุกครั้งหลังใช้','ตรวจซ้ำทุกเดือน เพราะน้องเอื้อมได้สูงขึ้น'],
+ cfever:['ไข้: วัดอุณหภูมิ ใส่เสื้อบาง เช็ดตัวด้วยน้ำธรรมดา ให้ดื่มนมหรือน้ำตามวัย','ชัก: จับนอนตะแคงบนพื้น คลายเสื้อ จับเวลา ถ่ายวิดีโอถ้าทำได้','ชักเกิน 5 นาที ชักซ้ำ หรือหายใจผิดปกติ: โทร 1669','ชักครั้งแรก แม้หยุดเองก็ต้องไปโรงพยาบาล'],
+ cwalk:['ให้เกาะเดินตามโซฟาและเข็นของเล่นที่มั่นคง','ในบ้านเดินเท้าเปล่าบนพื้นไม่ลื่น','ไม่ใช้รถหัดเดินแบบนั่ง เพราะเสี่ยงตกบันไดและไม่ช่วยให้เดินเร็วขึ้น','นอกบ้านจับมือเสมอ'],
+ cmilk:['เริ่มเปลี่ยนมื้อกลางวันเป็นแก้วก่อน 3–5 วัน','จากนั้นมื้อเช้า และมื้อก่อนนอนเป็นมื้อสุดท้าย','แปรงฟันหลังนมมื้อสุดท้าย','นมรสจืดราว 2 แก้วต่อวัน ไม่ให้มากจนกินข้าวไม่ลง'],
+ cscreen:['ปิดทีวีที่เปิดทิ้งไว้','จัดตะกร้าหนังสือและของเล่นไว้ระดับที่น้องหยิบเอง','อ่านด้วยกันวันละ 10–15 นาที ชี้ภาพและรอให้น้องตอบ'],
+ cdspm18:['ลองข้อทดสอบ 18 เดือนใน DSPM ที่บ้าน','จดคำที่น้องพูดได้เองไปด้วย','ถ้าไม่ผ่าน ให้ฝึกตามคู่มือและไปประเมินซ้ำตามนัด'],
+ ctantrum:['ดูว่าปลอดภัย ย้ายของแข็งออก','ย่อตัวระดับสายตา พูดสั้นๆ "หนูโกรธ แม่อยู่ตรงนี้"','รอให้สงบ ไม่เจรจาตอนกำลังร้อง','สงบแล้วกอด และบอกว่าครั้งหน้าทำอย่างไรได้','ไม่ยอมให้ของเพราะร้อง ไม่อย่างนั้นจะร้องอีก'],
+ cdspm30:['ลองข้อทดสอบ 30 เดือนใน DSPM ที่บ้าน','จดประโยคที่น้องพูดได้','ถ้าไม่ผ่าน ให้ฝึกตามคู่มือและไปประเมินซ้ำตามนัด'],
+ cpotty:['สัปดาห์ที่ 1: วางกระโถนให้คุ้น นั่งเล่นทั้งใส่เสื้อผ้า','สัปดาห์ที่ 2: พานั่งหลังตื่นนอนและหลังอาหาร ครั้งละไม่เกิน 5 นาที','ชมทุกครั้งที่นั่ง แม้ยังไม่ถ่าย','เปลี่ยนเป็นกางเกงฝึกตอนกลางวัน กลางคืนยังใส่ผ้าอ้อมได้','เลอะก็เช็ดเฉยๆ ถ้าต่อต้าน ให้หยุด 2–4 สัปดาห์แล้วเริ่มใหม่'],
+ cnursery:['1 เดือนก่อน: ไปดูสถานที่ ถามเรื่องห้องแยกเด็กป่วยและการล้างของเล่น','ปรับเวลานอนและกินให้ใกล้ตารางโรงเรียน','ฝึกแยก 1 ชั่วโมงกับคนคุ้นเคย แล้วค่อยเพิ่ม','วันแรก: กอด บอกว่าจะมารับเมื่อไร แล้วไปเลย ไม่แอบหนี'],
+ ccar:['ติดตั้งเบาะหลัง หันหน้าไปท้ายรถ ขยับฐานแล้วต้องโยกไม่เกินราว 2.5 ซม.','สายรัดอยู่ระดับไหล่หรือต่ำกว่าเล็กน้อย ดึงจนหยิบสายเป็นรอยพับไม่ได้ ตัวล็อกอก (ถ้ามี) อยู่ระดับรักแร้','ไม่วางคาร์ซีทหันหลังหน้าถุงลมที่ทำงานอยู่','ถึงที่หมายแล้วย้ายน้องไปนอนที่ราบ และไม่ทิ้งน้องไว้ในรถ']
+};
+const USE={
+ 'สมุดบันทึกสุขภาพแม่และเด็ก (สมุดสีชมพู)':'ยื่นให้เจ้าหน้าที่ทุกครั้ง ถ่ายรูปหน้าวัคซีนเก็บในมือถือเผื่อหาย',
+ 'สมุดบันทึกสุขภาพแม่และเด็ก':'ยื่นให้เจ้าหน้าที่ทุกครั้ง และใช้คู่มือพัฒนาการในเล่มฝึกน้องที่บ้าน',
+ 'เสื้อผ้าที่เปิดต้นขาและต้นแขนได้ง่าย':'ใส่ชุดกระดุมหน้าหรือเป้า ต่ำกว่า 1 ขวบมักฉีดที่ต้นขา',
+ 'ผ้าอ้อมและชุดสำรอง':'เตรียมอย่างน้อย 2–3 ชิ้น และชุด 1 ชุด',
+ 'ให้นมหรือกอดระหว่างและหลังฉีด ช่วยให้น้องเจ็บน้อยลง':'เริ่มให้ดูดก่อนฉีดเล็กน้อย และให้ต่อจนสงบ',
+ 'ผ้าสะอาดชุบน้ำเย็นไว้ประคบจุดที่ฉีด':'บิดหมาด วางครั้งละ 5–10 นาที ไม่นวดหรือคลึงจุดฉีด',
+ 'ปรอทวัดไข้':'วัดทางรักแร้ตามคู่มือเครื่อง ต่ำกว่า 3 เดือนไข้ 38°C ขึ้นไป ให้พบแพทย์ทันที',
+ 'ถามแพทย์เรื่องยาลดไข้และขนาดยาตามน้ำหนักของน้อง':'จดขนาดเป็น ml และระยะห่างไว้หน้าขวด ใช้หลอดตวง ไม่ให้ยาดักไว้ก่อนฉีดเอง',
+ 'จดวันนัดครั้งถัดไป':'กดเพิ่มใน Google Calendar หรือปุ่มปฏิทินด้านบน',
+ 'ถามแพทย์ในนัดครั้งถัดไป':'ถามเรื่องความเหมาะสม ราคา และช่วงเวลาที่ควรให้',
+ 'ถามราคาและวันนัดกับโรงพยาบาล':'โทรถาม 2–3 แห่ง ราคาต่างกันได้',
+ 'มุ้ง':'กางทุกครั้งที่นอน รวมถึงกลางวัน เก็บชายให้พ้นมือน้อง',
+ 'ยากันยุงที่ใช้กับเด็กได้ตามอายุ':'อ่านอายุขั้นต่ำบนฉลาก ทาบางๆ เลี่ยงมือ ตา ปาก และล้างออกเมื่อเข้าบ้าน',
+ 'ผ้าห่อตัว':'กระชับช่วงแขน หลวมช่วงสะโพก นอนหงายเท่านั้น เลิกใช้เมื่อเริ่มพยายามพลิก',
+ 'เครื่อง white noise หรือแอปเสียง':'วางห่างน้องอย่างน้อย 2 เมตร เปิดเบาไม่เกินราว 50 เดซิเบล',
+ 'เครื่อง white noise':'วางห่างเปลอย่างน้อย 2 เมตร เปิดเบาไม่เกินราว 50 เดซิเบล ใช้เฉพาะตอนนอน',
+ 'เป้หรือผ้าอุ้มเด็ก':'หน้าน้องต้องเห็นชัด คางไม่ชิดอก ตัวตั้งตรงแนบอก เข่าสูงกว่าก้น',
+ 'จดเบอร์สายด่วนสุขภาพจิต 1323 ไว้สำหรับวันที่เครียดมาก':'บันทึกในมือถือของพ่อและแม่ โทรได้เมื่อรู้สึกรับมือไม่ไหว',
+ 'คนช่วยดูแลช่วงเย็น':'ตกลงวันและเวลาชัดเจน ใช้ช่วงนั้นนอนหรือออกไปเดิน',
+ 'ที่อุดหูสำหรับผู้ใหญ่ที่ต้องพัก (ให้อีกคนดูน้อง)':'ใส่ได้เฉพาะตอนมีอีกคนรับเวรแล้ว',
+ 'ถุงนอนเด็ก (sleep sack) แทนผ้าห่อ':'เลือกไซซ์ตามน้ำหนัก คอและแขนพอดี แขนออกทั้งสองข้าง อากาศร้อนใช้แบบบาง ไม่ห่มผ้าทับ',
+ 'ถุงนอนเด็ก':'เลือกไซซ์ตามน้ำหนัก แขนออกทั้งสองข้าง อากาศร้อนใช้แบบบาง ไม่ห่มผ้าทับ',
+ 'ม่านทึบแสง':'ปิดตอนงีบและกลางคืน เปิดรับแสงทันทีที่ตื่นเช้า เก็บสายม่านให้พ้นมือ',
+ 'baby monitor':'ติดห่างเปลอย่างน้อย 1 เมตร เก็บสายไฟ ใช้ดูว่าน้องตื่นจริงก่อนเข้าไป',
+ 'ไฟกลางคืนสีส้มแบบหรี่ได้':'เปิดหรี่สุดเฉพาะตอนให้นมหรือเปลี่ยนผ้าอ้อม',
+ 'ยางกัดแบบแช่เย็น (ไม่ใช่แช่แข็ง)':'แช่ตู้เย็นช่องธรรมดา 15–30 นาที ให้กัดครั้งละ 5–10 นาทีโดยมีคนดู ล้างทุกครั้ง',
+ 'ยางกัด':'แช่ช่องเย็นธรรมดา ให้กัดโดยมีคนดู ไม่ผูกคอ ล้างทุกครั้ง',
+ 'ลดระดับฟูกในเปลก่อนน้องเกาะยืนได้':'ปรับลงต่ำสุด เอาของที่ปีนได้ออกจากเปล',
+ 'ตุ๊กตาผ้าคู่นอนชิ้นเล็กใช้ได้หลัง 12 เดือน':'เลือกแบบไม่มีกระดุมหรือชิ้นส่วนหลุด ให้กอดเฉพาะเวลานอน',
+ 'นาฬิกาไฟบอกเวลาตื่น (ok-to-wake clock)':'ตั้งไฟเขียวตามเวลาที่ตื่นจริงก่อน แล้วค่อยเลื่อนครั้งละ 10 นาที',
+ 'หนังสือนิทานก่อนนอน':'ให้เลือก 1–2 เล่ม อ่านในแสงหรี่ จำนวนเท่าเดิมทุกคืน',
+ 'ไฟกลางคืนสีอุ่น':'วางต่ำ ไม่ส่องตา ให้น้องเป็นคนเปิดเอง',
+ 'ราวกันตกข้างเตียง':'ใช้กับเด็กอายุ 2 ปีขึ้นไป ติดให้แนบฟูกไม่มีช่องว่าง',
+ 'ขวดน้ำและของว่างใกล้มุมให้นม':'คุณแม่ดื่ม 1 แก้วทุกครั้งที่ให้นม',
+ 'แผ่นรองเปลี่ยนผ้าอ้อมบนพื้น':'ปูบนพื้นเรียบ วางของทุกอย่างในระยะมือก่อนเริ่ม',
+ 'เก้าอี้กินข้าวเด็ก':'รัดเข็มขัดทุกครั้ง นั่งตัวตรง เท้ามีที่พัก ไม่ปล่อยไว้คนเดียว',
+ 'ช้อนซิลิโคนปลายนิ่ม':'ตักครึ่งช้อน แตะริมฝีปากล่าง รอให้อ้าปากเอง ไม่ป้ายเพดานปาก',
+ 'ผ้ากันเปื้อน':'ใช้แบบมีรางรับ ถอดทันทีหลังกิน ไม่ใส่ตอนนอน',
+ 'ถาดน้ำแข็งสำหรับแช่อาหารบด':'แช่เป็นก้อน ติดวันที่ ใช้ภายใน 1 เดือน อุ่นให้ร้อนทั่วแล้วพักให้อุ่น ไม่แช่แข็งซ้ำ',
+ 'แก้วหัดดื่ม':'เริ่มจิบน้ำพร้อมมื้ออาหารหลัง 6 เดือน ผู้ใหญ่ช่วยประคอง',
+ 'แปรงสีฟันเด็กหรือผ้าก๊อซ':'วางหัวน้องบนตัก แปรงวนเบาๆ ทุกด้าน เปลี่ยนแปรงทุก 3 เดือน',
+ 'ยาสีฟันฟลูออไรด์สำหรับเด็ก':'แตะเท่าเมล็ดข้าวสาร เช็ดฟองออก เก็บให้พ้นมือ',
+ 'คอร์สปฐมพยาบาลเด็กของโรงพยาบาล':'เลือกคอร์สที่ได้ฝึกกับหุ่น ทบทวนทุก 1–2 ปี',
+ 'จดเบอร์ฉุกเฉิน 1669 ไว้ข้างโทรศัพท์':'เขียนที่อยู่บ้านและจุดสังเกตไว้ด้วย ให้คนเลี้ยงอ่านบอกได้ทันที',
+ 'ที่ปิดปลั๊กไฟ':'ปิดทุกช่องที่ไม่ใช้ เลือกแบบที่เด็กดึงไม่ออก',
+ 'ประตูกั้นบันไดหรือห้องครัว':'หัวบันไดใช้แบบยึดสกรู แบบดันผนังใช้ได้เฉพาะทางราบ',
+ 'ตัวล็อกตู้และลิ้นชัก':'เริ่มจากตู้ยา น้ำยาทำความสะอาด และของมีคม',
+ 'ยางกันกระแทกมุมโต๊ะ':'ติดให้แน่น ตรวจทุกสัปดาห์ว่าไม่หลุดเข้าปาก',
+ 'ยาลดไข้ตามขนาดที่แพทย์แนะนำ':'ขนาดเปลี่ยนตามน้ำหนัก ถามใหม่ทุกครั้งที่น้ำหนักขึ้นมาก ใช้หลอดตวง ไม่ใช้แอสไพริน',
+ 'รองเท้าพื้นนิ่มสำหรับนอกบ้าน':'เผื่อปลายเท้าราว 1 ซม. พื้นงอได้และกันลื่น',
+ 'หนังสือภาพผ้าหรือกระดาษแข็ง':'ให้น้องจับและพลิกเอง ชี้ภาพ บอกชื่อ แล้วรอให้ตอบ',
+ 'กระโถนเด็กหรือฐานรองชักโครก':'เท้าต้องวางถึงพื้นหรือบันได ตั้งไว้ที่เดิม',
+ 'บันไดเหยียบ':'เลือกแบบกันลื่น มีผู้ใหญ่อยู่ด้วยทุกครั้ง',
+ 'กางเกงฝึกขับถ่าย':'ใช้ตอนกลางวันที่อยู่บ้าน ให้ดึงขึ้นลงเอง',
+ 'กระเป๋าและชุดสำรอง':'ใส่ชุด 2 ชุด ถุงใส่ผ้าเปื้อน และของคุ้นเคย 1 ชิ้น',
+ 'ป้ายชื่อติดของใช้':'ติดขวดน้ำ เสื้อ รองเท้า และที่นอน',
+ 'คาร์ซีทที่เหมาะกับน้ำหนักและอายุ':'ดูช่วงน้ำหนักบนฉลากและวันหมดอายุ ไม่ใช้ตัวที่เคยผ่านอุบัติเหตุ'
+};
+function stepsOf(e){return STEPS[e.id]||(/^vflu\d/.test(e.id)?STEPS.vflu:[])}
+// notice: at least 7 days, 14 when there is something to buy or arrange
+function leadOf(e){return Math.max(e.lead||0,isVaxType(e)||(e.prep&&e.prep.length)?14:7)}
+function prepLeft(e){const p=baby.prep||{};return (e.prep||[]).filter((x,i)=>!p[e.id+'#'+i])}
+
+// yearly flu reminders: each May (before the rainy season) from age 12 months to 36 months
+function tlEvents(){
+  const out=TL.slice();const b=birthMs();if(b==null)return out;
+  const by=new Date(b).getFullYear();
+  for(let y=by+1;y<=by+4;y++){const d=Math.round((new Date(y,4,1).getTime()-b)/86400000);if(d>=M(12)-20&&d<=M(36))out.push({id:'vflu'+y,type:'vax',start:d,due:d,end:d+60,title:'ไข้หวัดใหญ่ประจำปี '+(y+543),why:'ฉีดปีละ 1 เข็ม ควรฉีดก่อนเข้าฤดูฝน ภาครัฐให้สิทธิ์เด็กอายุต่ำกว่า 5 ปี',prevent:VAX_CARE,prep:VAX_PREP,alert:'วัคซีนไข้หวัดใหญ่ประจำปี '+(y+543)});}
+  return out.sort((a,c)=>a.start-c.start||(a.type==='vax'?-1:1));
+}
+const isVaxType=e=>e.type==='vax'||e.type==='vaxopt';
+function vaxState(e){const v=(baby.vax||{})[e.id];return v||null}
+function tlStatus(e,day){
+  if(isVaxType(e)&&!e.noTrack){const v=vaxState(e);if(v)return{k:'done',t:v==='skip'?'ไม่ต้องฉีด':'ฉีดแล้ว '+fmtDateShort(v)};}
+  if(day>e.end)return{k:'past',t:'ผ่านแล้ว'};
+  if(day>=e.start)return{k:'now',t:'ตอนนี้'};
+  return{k:'soon',t:'อีก '+fmtDays(e.start-day)};
+}
+function fmtDays(n){if(n<14)return n+' วัน';if(n<60)return Math.round(n/7)+' สัปดาห์';return Math.round(n/30.4)+' เดือน'}
+function fmtDateShort(s){const d=typeof s==='number'?new Date(s):new Date(s+'T00:00:00');return d.toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'2-digit'})}
+function dayToMs(day){return birthMs()+day*86400000}
+function ageLabel(day){if(day<91){const w=Math.floor(day/7)+1;return 'สัปดาห์ที่ '+w}const m=Math.floor(day/30.4375);return m<24?'อายุ '+m+' เดือน':'อายุ '+Math.floor(m/12)+' ปี'+(m%12?' '+(m%12)+' เดือน':'')}
+function rangeLabel(e){const a=ageLabel(e.start),b=ageLabel(e.end);return (a===b?a:a+' – '+b.replace(/^สัปดาห์ที่ /,'').replace(/^อายุ /,''))+' · '+fmtDateShort(dayToMs(e.start))+(e.end>e.start?' – '+fmtDateShort(dayToMs(e.end)):'')}
+
+/* alerts shown on the Now tab and the development tab */
+function tlAlerts(at){
+  const day=ageDay(at||Date.now());if(day==null)return[{key:'profile',lvl:'warn',id:null,text:'เริ่มต้น: กรอกชื่อเล่นและวันเกิดของน้อง เพื่อให้แอปคำนวณอายุ วัคซีน และการแจ้งเตือน',action:'profile'}];if(day<0)return[];const out=[];const dis=baby.dismiss||{};const vax=baby.vax||{};
+  const essentialPast=tlEvents().filter(e=>e.type==='vax'&&!e.noTrack&&!e.optionalSkip&&e.due<day-14);
+  if(!baby.vaxSetup&&essentialPast.length&&!essentialPast.some(e=>vax[e.id])){out.push({key:'setup',lvl:'warn',id:null,text:'ติ๊กวัคซีนที่น้องได้รับแล้ว เพื่อให้แอปเตือนเฉพาะเข็มที่ยังไม่ได้ฉีด',action:'setup'});}
+  tlEvents().forEach(e=>{
+    if(isVaxType(e)){
+      if(e.noTrack||vax[e.id])return;
+      const due=e.due;
+      if(e.type==='vax'){
+        if(e.id==='v2m'&&day<=104&&day>=due-14){out.push({key:e.id+'rota',lvl:'crit',id:e.id,text:'โรต้าเข็มแรกต้องได้ก่อนอายุ 15 สัปดาห์ (ภายใน '+fmtDateShort(dayToMs(104))+') ถ้ายังไม่ได้ฉีด ให้รีบนัด'});return;}
+        if(!baby.vaxSetup&&due<day-14)return; // wait for setup before calling old doses overdue
+        if(day>=due-14&&day<due)out.push({key:e.id+'soon',lvl:'info',id:e.id,text:'อีก '+fmtDays(due-day)+' ถึงกำหนด'+e.alert+' ('+fmtDateShort(dayToMs(due))+') นัดโรงพยาบาลไว้ได้เลย'});
+        else if(day>=due&&day<=due+30)out.push({key:e.id+'due',lvl:'warn',id:e.id,text:'ถึงกำหนด'+(e.alert||e.title)+'แล้ว ฉีดแล้วอย่าลืมติ๊กในไทม์ไลน์'});
+        else if(day>due+30&&e.id!=='v1m'&&day<=due+365)out.push({key:e.id+'late',lvl:'crit',id:e.id,text:'เลยกำหนด'+(e.alert||e.title)+'มา '+fmtDays(day-due)+' ถ้ายังไม่ได้ฉีด ให้ติดต่อโรงพยาบาลเพื่อฉีดตามหลัง ไม่ต้องเริ่มใหม่'});
+      }else if(day>=e.start-14&&day<=e.start+30&&!dis[e.id])out.push({key:e.id,lvl:'info',id:e.id,text:(day<e.start?'อีก '+fmtDays(e.start-day)+' ถึงช่วงวัคซีนเสริม: ':'ถึงช่วงวัคซีนเสริมแล้ว: ')+e.title+' ปรึกษาแพทย์ว่าเหมาะกับน้องหรือไม่'});
+      return;
+    }
+    if(e.noTrack)return;const lead=leadOf(e);if(!e.alert&&day>e.start+21)return;
+    if(day>=e.start-lead&&day<e.start&&!dis[e.id+'soon'])out.push({key:e.id+'soon',lvl:'info',id:e.id,text:'อีก '+fmtDays(e.start-day)+': '+(e.alert||e.title)});
+    else if(day>=e.start&&day<=e.end&&!dis[e.id+'now'])out.push({key:e.id+'now',lvl:e.type==='purple'&&e.id==='p2'?'warn':'info',id:e.id,text:!e.alert?'ตอนนี้: '+e.title:e.alertNow||(/^(ใกล้|อีกไม่นาน)/.test(e.alert)?'ตอนนี้: '+e.title:e.alert)});
+  });
+  const rank={crit:0,warn:1,info:2};return out.filter(a=>!dis[a.key]||a.lvl==='crit').sort((a,b)=>rank[a.lvl]-rank[b.lvl]);
+}
+async function saveBaby(){await put('babies',baby);const i=babies.findIndex(b=>b.id===baby.id);if(i>=0)babies[i]=baby;}
+function isUnread(a){return a.lvl==='crit'||!(baby.seen||{})[a.key]}
+function needHtml(a){
+  const e=a.id&&tlEvents().find(x=>x.id===a.id);if(!e)return'';const l=prepLeft(e);if(!l.length)return'';
+  return '<span class="need">ต้องเตรียมอีก '+l.length+' อย่าง: '+esc(l.slice(0,3).join(', '))+(l.length>3?' และอื่นๆ':'')+'</span>';
+}
+async function markSeen(keys){if(!keys.length)return;baby.seen=Object.assign({},baby.seen||{});keys.forEach(k=>baby.seen[k]=true);await saveBaby();}
+function alertHtml(list){
+  return list.map(a=>'<div class="tlalert '+a.lvl+'"><span>'+(isUnread(a)?'<span class="unread" aria-label="ยังไม่ได้อ่าน"></span>':'')+esc(a.text)+'</span>'+needHtml(a)+'<div class="row">'+
+    (a.action==='profile'?'<button class="chip" type="button" data-profile="1">กรอกข้อมูลน้อง</button>':'')+(a.action==='setup'?'<button class="chip" type="button" data-setup="1">ตั้งค่าวัคซีน</button>':'')+
+    (a.id?'<button class="chip" type="button" data-goto="'+a.id+'">ดูวิธีทำ</button>':'')+
+    (a.lvl!=='crit'&&!a.action?'<button class="chip" type="button" data-dismiss="'+esc(a.key)+'">รับทราบ</button>':'')+'</div></div>').join('');
+}
+function bindAlerts(root){
+  root.querySelectorAll('[data-dismiss]').forEach(b=>b.onclick=async()=>{baby.dismiss=Object.assign({},baby.dismiss||{},{[b.dataset.dismiss]:true});await markSeen([b.dataset.dismiss]);renderAlerts();renderTimelineFull();});
+  root.querySelectorAll('[data-goto]').forEach(b=>b.onclick=async()=>{await markSeen(tlAlerts().filter(a=>a.id===b.dataset.goto).map(a=>a.key));gotoEvent(b.dataset.goto);});
+  root.querySelectorAll('[data-profile]').forEach(b=>b.onclick=()=>{editing=null;renderBabyPane();showTab('baby');setTimeout(()=>{$('#baby-form').scrollIntoView({behavior:'smooth',block:'start'});$('#bf-nick').focus({preventScroll:true});},60);});
+  root.querySelectorAll('[data-setup]').forEach(b=>b.onclick=async()=>{await markSeen(['setup']);tlFilter='open';editing=null;renderBabyPane();showTab('baby');setTimeout(()=>{const el=$('#tl-setup');if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},60);});
+}
+function renderAlerts(){
+  const list=baby?tlAlerts():[];
+  const top=$('#alertbar');if(top){top.innerHTML=list.length?alertHtml(list.slice(0,2))+(list.length>2?'<button class="chip" type="button" id="al-more">ดูแจ้งเตือนทั้งหมด ('+list.length+')</button>':''):'';bindAlerts(top);const m=$('#al-more');if(m)m.onclick=()=>{editing=null;renderBabyPane();showTab('baby')};}
+  const full=$('#dev-alerts');if(full){full.innerHTML='<h2>แจ้งเตือนช่วงนี้</h2>'+(list.length?alertHtml(list):'<p class="hint">ตอนนี้ไม่มีเรื่องที่ต้องเตรียมเป็นพิเศษ</p>');bindAlerts(full);
+    if(list.some(a=>a.lvl!=='crit'&&isUnread(a))){const b=document.createElement('button');b.className='chip';b.type='button';b.textContent='ทำเครื่องหมายว่าอ่านแล้วทั้งหมด';b.onclick=async()=>{await markSeen(list.map(a=>a.key));renderAlerts();};full.appendChild(b);}}
+  const n=baby?list.filter(isUnread).length:0,c=$('#tab-cnt');c.hidden=!n;c.textContent=n;
+  updateBadge();
+}
+/* ---------------- icon badge & notifications ----------------
+   iPhone: the Badging API puts a number on the icon (home-screen app + permission).
+   Android has no such API: the icon badge comes from an unread notification. */
+const CAN_NOTIFY='Notification' in window&&'serviceWorker' in navigator;
+function eachBaby(fn){const keep=baby;try{return babies.map(b=>{baby=b;return fn(b)})}finally{baby=keep}}
+function unreadAll(){return eachBaby(b=>tlAlerts().filter(isUnread).map(a=>({key:b.id+':'+a.key,text:(babies.length>1?b.nick+': ':'')+a.text}))).flat()}
+async function updateBadge(){
+  if(!baby||!babies.length)return;const u=unreadAll();
+  if(navigator.setAppBadge){(u.length?navigator.setAppBadge(u.length):navigator.clearAppBadge()).catch(()=>{});return;}
+  if(!CAN_NOTIFY||Notification.permission!=='granted')return;
+  try{const reg=await navigator.serviceWorker.ready;
+    if(!u.length)(await reg.getNotifications({tag:'unread'})).forEach(n=>n.close());
+    await saveSchedule();
+  }catch(e){}
+}
+async function postUnread(){ // Android: leave one silent notification behind so the icon shows the badge
+  if(navigator.setAppBadge||!CAN_NOTIFY||Notification.permission!=='granted'||!babies.length)return;
+  const u=unreadAll(),sig=u.map(x=>x.key).sort().join();if(!u.length||lsGet('ba-posted')===sig)return;
+  try{const reg=await navigator.serviceWorker.ready;await reg.showNotification('มี '+u.length+' เรื่องที่ยังไม่ได้อ่าน',{body:u.slice(0,3).map(x=>'• '+x.text).join('\n'),tag:'unread',silent:true,icon:'baby-192.png',badge:'badge-96.png'});lsSet('ba-posted',sig);}catch(e){}
+}
+// Alerts for the next 60 days, read by the service worker's background check (Chrome on Android)
+async function saveSchedule(){
+  const now=Date.now(),t0=dayStart(now),items=[];
+  eachBaby(b=>{const had=new Set(tlAlerts().map(a=>a.key));for(let d=1;d<=60;d++){const at=t0+d*86400000+9*3600000;tlAlerts(at).forEach(a=>{if(had.has(a.key))return;had.add(a.key);items.push({key:b.id+':'+a.key,at,title:b.nick||'Babies ask',text:a.text});});}});
+  const c=await caches.open('babies-ask-data');await c.put('schedule',new Response(JSON.stringify(items)));
+}
+async function enableNotify(){
+  let p;try{p=await Notification.requestPermission()}catch(e){p='denied'}
+  if(p==='granted'){toast('เปิดแจ้งเตือนแล้ว');registerBg();updateBadge();}
+  renderNotif();
+}
+async function registerBg(){try{const reg=await navigator.serviceWorker.ready;if(reg.periodicSync)await reg.periodicSync.register('alerts',{minInterval:12*3600000});}catch(e){}}
+function renderNotif(){
+  const box=$('#notifcard');
+  if(!IS_APP||!CAN_NOTIFY||Notification.permission==='granted'||lsGet('ba-nonotif')){box.hidden=true;return;}
+  const den=Notification.permission==='denied';
+  box.innerHTML='<h2>ตัวเลขแดงบนไอคอน</h2><p class="hint">'+(den?'การแจ้งเตือนถูกปิดอยู่ เปิดได้ในการตั้งค่าของมือถือ › การแจ้งเตือน › Babies ask':'อนุญาตการแจ้งเตือน เพื่อให้ไอคอนแอปแสดงว่ามีเรื่องที่ยังไม่ได้อ่าน')+'</p><div class="row">'+(den?'':'<button class="btn" id="nt-on" type="button">เปิดแจ้งเตือน</button>')+'<button class="btn ghost" id="nt-no" type="button">'+(den?'ซ่อน':'ไว้ทีหลัง')+'</button></div>';
+  box.hidden=false;const on=$('#nt-on');if(on)on.onclick=enableNotify;$('#nt-no').onclick=()=>{lsSet('ba-nonotif','1');box.hidden=true;};
+}
+function openAlerts(){editing=null;renderBabyPane();showTab('baby');}
+let tlFilter='open';
+function gotoEvent(id){tlFilter='all';editing=null;renderBabyPane();showTab('baby');setTimeout(()=>{const el=document.getElementById('tl-'+id);if(el){el.open=true;el.scrollIntoView({behavior:'smooth',block:'start'});}},60);}
+function gcalLink(e){
+  const d=new Date(dayToMs(isVaxType(e)?e.due:e.start)),p=n=>String(n).padStart(2,'0');const s=d.getFullYear()+p(d.getMonth()+1)+p(d.getDate());const n=new Date(d.getTime()+86400000);const s2=n.getFullYear()+p(n.getMonth()+1)+p(n.getDate());
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((baby.nick||'น้อง')+': '+e.title)+'&dates='+s+'/'+s2+'&details='+encodeURIComponent(e.why+'\n\nจากแอป Babies ask');
+}
+const TL_GROUPS=[[0,28,'เดือนแรก (สัปดาห์ 1–4)'],[29,91,'สัปดาห์ 5–13'],[92,M(6)+10,'4–6 เดือน'],[M(6)+11,M(9)+10,'6–9 เดือน'],[M(9)+11,M(12)+10,'9–12 เดือน'],[M(12)+11,M(18)+10,'1 ปี – 1 ปีครึ่ง'],[M(18)+11,M(24)+10,'1 ปีครึ่ง – 2 ปี'],[M(24)+11,M(30)+10,'2 ปี – 2 ปีครึ่ง'],[M(30)+11,99999,'2 ปีครึ่ง – 3 ปี และต่อจากนั้น']];
+function eventHtml(e,day){
+  const ty=TL_TYPES[e.type],st=tlStatus(e,day);const prep=baby.prep||{};
+  const li=a=>a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+  let h='<details class="tlev '+st.k+'" id="tl-'+e.id+'"'+(st.k==='now'&&e.end-e.start<=150?' open':'')+'><summary><div class="tlhead"><span class="pill" style="background:'+ty.col+'">'+ty.t+'</span><span class="tlst '+st.k+'">'+esc(st.t)+'</span></div><b>'+esc(e.title)+'</b><div class="hint">'+esc(rangeLabel(e))+'</div></summary><div class="stg">';
+  h+='<p style="margin:6px 0 0">'+esc(e.why)+'</p>';
+  if(stepsOf(e).length)h+='<h4>วิธีทำทีละขั้น</h4><ol>'+stepsOf(e).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
+  if(e.prep&&e.prep.length)h+='<h4>ของที่ต้องเตรียมและวิธีใช้</h4><div class="prep">'+e.prep.map((x,i)=>{const k=e.id+'#'+i;return '<label><input type="checkbox" data-prep="'+esc(k)+'"'+(prep[k]?' checked':'')+'><span>'+esc(x)+(USE[x]?'<span class="use">'+esc(USE[x])+'</span>':'')+'</span></label>';}).join('')+'</div>';
+  if(e.prevent&&e.prevent.length)h+='<h4>'+(isVaxType(e)?'ข้อควรรู้ก่อนและหลังฉีด':'ข้อควรระวังและเคล็ดลับ')+'</h4>'+li(e.prevent);
+  if(e.alert&&!e.noTrack)h+='<h4>ข้อความแจ้งเตือนในแอป</h4><p class="hint" style="margin:0">'+esc(isVaxType(e)?'ล่วงหน้า 2 สัปดาห์: "อีก … ถึงกำหนด'+e.alert+'" · ถึงกำหนด: เตือนให้ติ๊กเมื่อฉีดแล้ว · เลย 30 วัน: เตือนสีแดงให้ติดต่อโรงพยาบาล':'ล่วงหน้า '+leadOf(e)+' วัน: "'+e.alert+'"'+(e.alertNow?' · ระหว่างช่วง: "'+e.alertNow+'"':''))+'</p>';
+  h+='<div class="row" style="margin-top:8px">';
+  if(isVaxType(e)&&!e.noTrack){const v=vaxState(e);
+    h+=v?'<button class="btn ghost" type="button" data-unvax="'+e.id+'">ยกเลิกการบันทึก</button>':'<input type="date" id="vd-'+e.id+'" value="'+dateInput(e.type==='vaxopt'?Date.now():Math.min(Date.now(),dayToMs(e.due)))+'" style="max-width:170px"><button class="btn" type="button" data-vax="'+e.id+'">บันทึกว่าฉีดแล้ว</button>'+(e.optionalSkip||e.type==='vaxopt'?'<button class="btn ghost" type="button" data-skip="'+e.id+'">ไม่ต้องฉีด</button>':'');}
+  if(st.k!=='past'&&st.k!=='done')h+='<a class="btn ghost" target="_blank" rel="noopener" href="'+gcalLink(e)+'">เพิ่มใน Google Calendar</a>';
+  h+='</div></div></details>';return h;
+}
+function renderTimelineFull(){
+  const el=$('#tl-list');if(!el||!baby)return;const day=ageDay(Date.now());
+  if(day==null){el.innerHTML='<p class="hint">ใส่วันเกิดของน้องก่อน</p>';return;}
+  chipGroup($('#tl-filter'),[['open','ยังไม่ผ่าน'],['all','ทั้งหมด'],['vax','วัคซีน'],['sleep','การนอน'],['purple','ช่วงร้องมาก'],['care','พัฒนาการและความปลอดภัย']],k=>tlFilter===k,k=>{tlFilter=k;renderTimelineFull();});
+  const evs=tlEvents().filter(e=>tlFilter==='all'||(tlFilter==='vax'&&isVaxType(e))||e.type===tlFilter||(tlFilter==='open'&&tlStatus(e,day).k!=='past'&&tlStatus(e,day).k!=='done'));
+  const vax=baby.vax||{};const pastEss=tlEvents().filter(e=>e.type==='vax'&&!e.noTrack&&!e.optionalSkip&&e.due<=day&&!vax[e.id]);
+  let h='';
+  if(pastEss.length&&tlFilter!=='sleep'&&tlFilter!=='purple'&&tlFilter!=='care')h+='<div class="tlalert warn" id="tl-setup"><span>มีวัคซีนหลัก '+pastEss.length+' นัดที่ถึงกำหนดแล้วแต่ยังไม่ได้ติ๊ก ถ้าน้องฉีดครบตามนัดแล้ว กดปุ่มนี้ได้เลย แอปจะบันทึกตามวันที่ครบกำหนด แล้วแก้รายเข็มทีหลังได้</span><div class="row"><button class="btn" type="button" id="tl-allvax">ฉีดครบตามนัดถึงวันนี้แล้ว</button></div></div>';
+  TL_GROUPS.forEach(([a,b,lab])=>{const g=evs.filter(e=>e.start>=a&&e.start<=b);if(!g.length)return;const cur=day>=a&&day<=b;
+    h+='<div class="tlgroup'+(cur?' cur':'')+'"><h3>'+esc(lab)+(cur?' · ตอนนี้':'')+'</h3>'+g.map(e=>eventHtml(e,day)).join('')+'</div>';});
+  el.innerHTML=h||'<p class="hint">ไม่มีรายการในตัวกรองนี้</p>';
+  const all=$('#tl-allvax');if(all)all.onclick=async()=>{const v=Object.assign({},baby.vax||{});pastEss.forEach(e=>{v[e.id]=dateInput(dayToMs(e.due))});baby.vax=v;baby.vaxSetup=true;await saveBaby();toast('บันทึกวัคซีน '+pastEss.length+' นัดแล้ว');renderAlerts();renderTimelineFull();};
+  el.querySelectorAll('[data-vax]').forEach(b=>b.onclick=async()=>{const id=b.dataset.vax;const d=$('#vd-'+id).value||dateInput(Date.now());baby.vax=Object.assign({},baby.vax||{},{[id]:d});baby.vaxSetup=true;await saveBaby();toast('บันทึกวัคซีนแล้ว');renderAlerts();renderTimelineFull();});
+  el.querySelectorAll('[data-skip]').forEach(b=>b.onclick=async()=>{baby.vax=Object.assign({},baby.vax||{},{[b.dataset.skip]:'skip'});await saveBaby();renderAlerts();renderTimelineFull();});
+  el.querySelectorAll('[data-unvax]').forEach(b=>b.onclick=async()=>{const v=Object.assign({},baby.vax||{});delete v[b.dataset.unvax];baby.vax=v;await saveBaby();renderAlerts();renderTimelineFull();});
+  el.querySelectorAll('[data-prep]').forEach(c=>c.onchange=async()=>{baby.prep=Object.assign({},baby.prep||{},{[c.dataset.prep]:c.checked});await saveBaby();renderAlerts();});
+  const ics=$('#tl-ics');if(ics)ics.onclick=exportIcs;
+}
+function exportIcs(){
+  const day=ageDay(Date.now());const p=n=>String(n).padStart(2,'0');const fmt=ms=>{const d=new Date(ms);return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())};
+  const escI=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+  const evs=tlEvents().filter(e=>{const st=tlStatus(e,day).k;return isVaxType(e)?e.type==='vax'&&(st==='soon'||st==='now'):st==='soon'&&!e.noTrack});
+  let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Babies ask//TH\r\nCALSCALE:GREGORIAN\r\n';
+  evs.forEach(e=>{const ms=dayToMs(isVaxType(e)?Math.max(e.due,day):Math.max(e.start,day));
+    s+='BEGIN:VEVENT\r\nUID:'+baby.id+'-'+e.id+'@babies-ask\r\nDTSTAMP:'+fmt(Date.now())+'T000000Z\r\nDTSTART;VALUE=DATE:'+fmt(ms)+'\r\nDTEND;VALUE=DATE:'+fmt(ms+86400000)+'\r\nSUMMARY:'+escI((baby.nick||'น้อง')+': '+e.title)+'\r\nDESCRIPTION:'+escI(e.why+(e.prep&&e.prep.length?'\n\nเตรียม: '+e.prep.join(', '):''))+'\r\n'+[leadOf(e),7,1].filter((v,i,a)=>a.indexOf(v)===i).map(d=>'BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+escI((d>1?'เตรียมของ: ':'')+e.title)+'\r\nTRIGGER:-P'+d+'D\r\nEND:VALARM\r\n').join('')+'END:VEVENT\r\n';});
+  s+='END:VCALENDAR\r\n';
+  const blob=new Blob([s],{type:'text/calendar'});
+  if(IS_IOS){const file=new File([blob],'babies-ask.ics',{type:'text/calendar'});if(navigator.canShare&&navigator.canShare({files:[file]})){navigator.share({files:[file]}).catch(()=>{});return;}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='babies-ask-'+(baby.nick||'baby')+'.ics';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+  toast('สร้างไฟล์ปฏิทิน '+evs.length+' รายการแล้ว เปิดไฟล์เพื่อเพิ่มลงปฏิทิน');
+}
+
+/* ---------------- baby profiles ---------------- */
+let editing=null; // profile shown in the form
+function renderBabyPane(){
+  renderAlerts();renderDevToday();renderGrowthChart();renderDevTimeline();renderTimelineFull();
+  chipGroup($('#baby-list'),babies.map(b=>[b.id,b.nick||'ไม่มีชื่อ']),k=>baby&&baby.id===k,async k=>{await switchBaby(k);});
+  fillForm(editing||baby);
+}
+function fillForm(b){
+  editing=b;const isNew=!b.id;
+  $('#bf-title').textContent=isNew?'เพิ่มน้องคนใหม่':'ข้อมูล'+(b.nick?' '+b.nick:'น้อง');
+  $('#bf-nick').value=b.nick||'';$('#bf-full').value=b.full||'';$('#bf-birth').value=b.birth||'';$('#bf-sex').value=b.sex||'';
+  $('#bf-bw').value=b.bw??'';$('#bf-bl').value=b.bl??'';$('#bf-feedplan').value=b.feedPlan||'';$('#bf-doctor').value=b.doctor||'';$('#bf-note').value=b.note||'';
+  $('#bf-del').hidden=isNew||babies.length<2;$('#growth-card').hidden=isNew;$('#bf-st').textContent='';
+  const del=$('#bf-del');del.textContent='ลบน้องคนนี้';del.className='btn ghost';del.dataset.armed='';
+  $('#gw-date').value=dateInput(Date.now());$('#gw-kg').value='';$('#gw-cm').value='';$('#gw-st').textContent='';
+  renderGrowth(b);
+}
+function renderGrowth(b){
+  const g=[...(b.growth||[])].sort((x,y)=>y.date.localeCompare(x.date));
+  const birthRow=b.bw?[{date:b.birth,kg:b.bw,cm:b.bl,birth:true}]:[];
+  const rows=[...g,...birthRow];
+  if(!rows.length){$('#gw-list').innerHTML='<p class="hint">ยังไม่มีบันทึกน้ำหนัก</p>';return;}
+  $('#gw-list').innerHTML=rows.map((r,i)=>{
+    const prev=rows[i+1];let gain='';
+    if(prev&&r.kg&&prev.kg){const d=(new Date(r.date)-new Date(prev.date))/86400000;if(d>0)gain='+'+Math.round((r.kg-prev.kg)*1000/d)+' g/วัน';}
+    const pc=(b.sex&&r.kg&&b.birth)?Math.round(pctile(b.sex,Math.round((new Date(r.date+'T00:00:00')-new Date(b.birth+'T00:00:00'))/86400000),r.kg)):null;
+    if(pc!=null)gain=(gain?gain+' · ':'')+'P'+pc;
+    return '<div class="gwrow"><span>'+esc(new Date(r.date+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}))+(r.birth?' (แรกคลอด)':'')+'</span><span class="num">'+(r.kg?r.kg.toFixed(2)+' kg':'–')+'</span><span class="num">'+(r.cm?r.cm+' cm':'')+'</span><span class="hint">'+gain+(r.birth?'':' <button class="chip" type="button" data-gdel="'+esc(r.date)+'" style="padding:2px 10px;font-size:12px">ลบ</button>')+'</span></div>';
+  }).join('');
+  $('#gw-list').querySelectorAll('[data-gdel]').forEach(btn=>btn.onclick=async()=>{b.growth=(b.growth||[]).filter(x=>x.date!==btn.dataset.gdel);await put('babies',b);if(baby.id===b.id)baby=b;renderGrowth(b);renderGrowthChart();renderDevToday();});
+}
+const num=v=>v===''||v==null?null:Number(v);
+$('#bf-save').onclick=async()=>{
+  const st=$('#bf-st');const nick=$('#bf-nick').value.trim(),birth=$('#bf-birth').value;
+  if(!nick||!birth){st.className='status err';st.textContent='กรอกชื่อเล่นและวันเกิดก่อน';return;}
+  const b=Object.assign({},editing,{nick,full:$('#bf-full').value.trim(),birth,sex:$('#bf-sex').value,bw:num($('#bf-bw').value),bl:num($('#bf-bl').value),feedPlan:$('#bf-feedplan').value,doctor:$('#bf-doctor').value.trim(),note:$('#bf-note').value.trim()});
+  const isNew=!b.id;if(isNew){b.id='b_'+uid();b.created=Date.now();b.growth=[];}
+  await put('babies',b);babies=await getAll('babies');babies.sort((x,y)=>(x.created||0)-(y.created||0));
+  if(isNew){await switchBaby(b.id);toast('เพิ่ม '+b.nick+' แล้ว');}
+  else{if(baby.id===b.id)baby=b;editing=b;renderAll();renderBabyPane();st.className='status ok';st.textContent='บันทึกแล้ว';}
+};
+$('#bf-new').onclick=()=>{fillForm({});$('#bf-nick').focus();};
+$('#bf-del').onclick=async()=>{const btn=$('#bf-del');
+  if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='แตะอีกครั้ง ข้อมูลการร้องและการกินของน้องคนนี้จะหายด้วย';btn.className='btn danger';return;}
+  const id=editing.id;
+  for(const e of (await getAll('entries')).filter(x=>x.babyId===id)){for(const c of e.clips||[])if(c.audioKey)await del('audio',c.audioKey);await del('entries',e.id);}
+  for(const f of (await getAll('feeds')).filter(x=>x.babyId===id))await del('feeds',f.id);
+  await del('babies',id);babies=babies.filter(b=>b.id!==id);await switchBaby(babies[0].id);toast('ลบแล้ว');};
+$('#gw-add').onclick=async()=>{const b=editing;const d=$('#gw-date').value,kg=num($('#gw-kg').value),cm=num($('#gw-cm').value);const st=$('#gw-st');
+  if(!d||(kg==null&&cm==null)){st.className='status err';st.textContent='ใส่วันที่และน้ำหนักหรือความยาว';return;}
+  b.growth=(b.growth||[]).filter(x=>x.date!==d).concat([{date:d,kg,cm}]);await put('babies',b);if(baby.id===b.id)baby=b;
+  st.className='status ok';st.textContent='เพิ่มแล้ว';$('#gw-kg').value='';$('#gw-cm').value='';renderGrowth(b);renderGrowthChart();renderDevToday();renderTodayCard();};
+async function switchBaby(id){baby=babies.find(b=>b.id===id)||babies[0];lsSet('ba-active',baby.id);editing=null;await load();renderAll();if(!$('#pane-baby').hidden)renderBabyPane();}
+$('#baby-name').onclick=()=>{renderBabyPane();showTab('baby');};
+
+/* ---------------- tabs / boot ---------------- */
+function showTab(t){
+  ['now','hist','ins','baby'].forEach(k=>$('#tab-'+k).setAttribute('aria-selected',String(k===t)));
+  $('#pane-now').style.display=t==='now'?'flex':'none';$('#pane-hist').hidden=t!=='hist';$('#pane-ins').hidden=t!=='ins';$('#pane-baby').hidden=t!=='baby';
+  window.scrollTo({top:0});
+}
+$('#tab-now').onclick=()=>showTab('now');$('#tab-hist').onclick=()=>{renderHistory();showTab('hist')};$('#tab-ins').onclick=()=>{renderInsights();showTab('ins')};$('#tab-baby').onclick=()=>{editing=null;renderBabyPane();showTab('baby')};
+function renderAll(){renderHeader();renderAlerts();renderSleepCard();renderEpisode();renderTodayCard();if(!$('#pane-baby').hidden){renderDevToday();renderGrowthChart();renderDevTimeline();renderTimelineFull();}if(!$('#pane-hist').hidden)renderHistory();if(!$('#pane-ins').hidden)renderInsights();}
+function tickClock(){const n=Date.now();$('#clock').innerHTML=hhmmss(n)+'<small>'+esc(fmtDate(n))+'</small>';}
+setInterval(tickClock,1000);tickClock();
+setInterval(renderHeader,60000);setInterval(()=>{if(!$('#pane-now').style.display||$('#pane-now').style.display!=='none'){renderSleepCard();}},30000);setInterval(renderTodayCard,120000);setInterval(renderAlerts,600000);
+
+/* ---------------- install guide ---------------- */
+let installEvt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;renderInstall();});
+window.addEventListener('appinstalled',()=>{installEvt=null;$('#installcard').hidden=true;});
+function renderInstall(){
+  const box=$('#installcard');if(IS_APP||(!IS_IOS&&!installEvt)){box.hidden=true;return;}
+  if(IS_IOS){
+    const inApp=/Line\/|FBAN|FBAV|Instagram|CriOS|FxiOS|EdgiOS|GSA\//.test(navigator.userAgent);
+    const share='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M6 11H5v10h14V11h-1"/></svg>';
+    box.innerHTML='<h2>ติดตั้งเป็นแอปบน iPhone</h2>'+
+      (inApp?'<p style="margin:0">ตอนนี้ไม่ได้เปิดใน Safari ให้คัดลอกลิงก์ไปเปิดในแอป <b>Safari</b> ก่อน</p><div class="row"><button class="btn" id="in-copy" type="button">คัดลอกลิงก์</button></div>':'')+
+      '<ol><li>แตะปุ่มแชร์ '+share+' ของ Safari ถ้าไม่เห็น ให้แตะปุ่มเมนูข้างช่องที่อยู่เว็บ แล้วแตะ <b>แชร์</b></li><li>เลื่อนลง แล้วแตะ <b>เพิ่มไปยังหน้าจอโฮม</b> (Add to Home Screen)</li><li>ถ้ามีสวิตช์ <b>เปิดเป็นเว็บแอป</b> (Open as Web App) ให้เปิดไว้ แล้วแตะ <b>เพิ่ม</b></li><li>เปิดจากไอคอน Babies ask บนหน้าจอโฮม</li></ol>'+
+      '<p class="hint">ติดตั้งก่อนแล้วค่อยเริ่มบันทึก เพราะข้อมูลที่บันทึกใน Safari จะไม่ตามไปในแอป</p>';
+    const c=$('#in-copy');if(c)c.onclick=()=>{const u=location.origin+location.pathname;navigator.clipboard.writeText(u).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast(u));};
+  }else{
+    box.innerHTML='<h2>ติดตั้งเป็นแอป</h2><div class="row"><button class="btn" id="in-go" type="button">ติดตั้ง Babies ask</button></div>';
+    $('#in-go').onclick=async()=>{const e=installEvt;if(!e)return;installEvt=null;e.prompt();try{await e.userChoice}catch(x){}renderInstall();};
+  }
+  box.hidden=false;
+}
+renderInstall();
+
+/* ---------------- automatic updates ----------------
+   version.json is checked on open, on return to the app and every 30 minutes.
+   Reload at once when nothing is in progress, otherwise offer a button. */
+function isBusy(){
+  const a=document.activeElement;
+  return !!rec||$('#rec').disabled||!$('#feed-sheet').hidden||!$('#pane-baby').hidden||!!(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))||!!(player&&!player.paused);
+}
+let updChecking=false;
+async function checkUpdate(){
+  if(updChecking||!navigator.onLine)return;updChecking=true;
+  try{
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;
+    const v=String((await r.json()).version);
+    if(v===APP_VERSION){$('#updbar').hidden=true;return;}
+    // the page may lag behind version.json on the server: retry one version at most every 5 minutes
+    const [tv,tt]=(lsGet('ba-upd')||'').split('|');
+    if(tv===v&&Date.now()-Number(tt)<300000)return;
+    if(isBusy()){$('#updbar').hidden=false;return;}
+    applyUpdate(v);
+  }catch(e){}finally{updChecking=false;}
+}
+function applyUpdate(v){lsSet('ba-upd',v+'|'+Date.now());location.reload();}
+$('#upd-go').onclick=()=>{if(rec){toast('หยุดอัดเสียงก่อน แล้วค่อยอัปเดต');return;}applyUpdate('manual');};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){checkUpdate();if(baby){renderAlerts();renderNotif();}}else postUnread();});
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data==='open-alerts'&&baby)openAlerts();});
+window.addEventListener('pageshow',e=>{if(e.persisted)checkUpdate();});
+setInterval(checkUpdate,1800000);
+document.querySelectorAll('.ver').forEach(x=>x.textContent='Babies ask เวอร์ชัน '+APP_VERSION);
+
+(async()=>{
+  try{idb=await openDB();}catch(e){$('#episode').innerHTML='<div class="card"><p>เบราว์เซอร์นี้เก็บข้อมูลไม่ได้ ลองเปิดด้วย Chrome แบบปกติ (ไม่ใช่โหมดไม่ระบุตัวตน)</p></div>';return;}
+  await loadBabies();
+  lsSet('ba-seeded','1');
+  await load();
+  renderAll();
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+  checkUpdate();
+  renderNotif();if(CAN_NOTIFY&&Notification.permission==='granted')registerBg();
+  if(location.hash==='#alerts'){history.replaceState(null,'',location.pathname);openAlerts();}
+})();
+})();
+</script>
+</body>
+</html>
