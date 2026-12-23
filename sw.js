@@ -1,4 +1,4 @@
-const CACHE = 'babies-ask-v8';
+const CACHE = 'babies-ask-v9';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './baby-192.png', './baby-512.png', './apple-touch-icon.png', './badge-96.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
@@ -20,6 +20,8 @@ self.addEventListener('fetch', e => {
         const copy = r.clone();
         e.waitUntil(caches.open(CACHE).then(c => c.put(nav ? './index.html' : req, copy)).catch(() => {}));
       }
+      // Site down or missing: open the saved copy instead of an error page.
+      if (nav && !r.ok) return caches.match('./index.html').then(c => c || r);
       return r;
     }).catch(() => caches.match(nav ? './index.html' : req).then(r => r || Response.error()))
   );

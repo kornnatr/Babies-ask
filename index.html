@@ -318,7 +318,7 @@ a.btn{text-decoration:none;display:inline-block}
 'use strict';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const APP_VERSION='8'; // keep in step with version.json
+const APP_VERSION='9'; // keep in step with version.json
 const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const IS_APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 let babies=[],baby=null; // active baby profile
