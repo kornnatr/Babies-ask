@@ -54,7 +54,7 @@ h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute
 .recbtn.on{background:var(--ink);color:var(--bg)}
 .recbtn:disabled{opacity:.6}
 .live{font-family:var(--f-mono);font-size:13px;color:var(--muted);min-height:20px;font-variant-numeric:tabular-nums}
-.quick{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.quick{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:8px}
 .qbtn{font:inherit;font-weight:500;padding:14px 10px;border-radius:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;text-align:center}
 
 /* chips */
@@ -128,12 +128,15 @@ header button.name::after{content:" ▾";font-size:14px;color:var(--muted)}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .field label{font-size:13px;color:var(--muted)}
 input[type=text],input[type=date],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
-.gwrow{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.gwrow{display:grid;grid-template-columns:1.1fr 1fr 1fr 56px;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
 .importlink{font-size:13px;color:var(--accent);text-decoration:underline;cursor:pointer}
 .big{font-family:var(--f-display);font-size:26px;font-variant-numeric:tabular-nums}
 .meter{height:10px;background:var(--soft);border-radius:6px;overflow:hidden}.meter>div{height:100%;border-radius:6px}
 ul.watch{margin:0;padding-left:0;list-style:none;display:flex;flex-direction:column;gap:6px}
 ul.watch li{padding:8px 10px;border-radius:10px;background:var(--soft);font-size:14px;border-left:4px solid var(--accent)}
+ul.watch li.good{border-left-color:var(--ok)}ul.watch li.bad{border-left-color:var(--crit);background:var(--crit-bg)}
+.gwrep{display:flex;flex-direction:column;gap:10px}.howto{margin:6px 0 0;padding-left:20px;font-size:14px;display:flex;flex-direction:column;gap:4px}
+#growth-card,#dev-alerts,#tl-card,#baby-form{scroll-margin-top:12px}
 ul.watch li.warn{border-left-color:var(--c-hunger)}
 .stg h4{margin:10px 0 2px;font-size:13px;color:var(--muted);font-weight:600}.stg ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:3px;font-size:14px}
 .devtl{display:flex;flex-direction:column;gap:2px}
@@ -191,16 +194,17 @@ a.btn{text-decoration:none;display:inline-block}
     <div id="installcard" class="card" hidden></div>
     <div id="notifcard" class="card" hidden></div>
     <div id="alertbar" class="alertbar"></div>
+    <div class="quick">
+      <button class="qbtn" id="q-feed">การกิน</button>
+      <button class="qbtn" id="q-grow">น้ำหนัก ความยาว</button>
+      <button class="qbtn" id="q-new">อาการ</button>
+    </div>
     <div class="recbox">
       <div class="clock" id="clock" aria-live="off">–</div>
       <button class="recbtn" id="rec"><span id="rec-label">อัดเสียงร้อง</span><small id="rec-sub">แตะเพื่อเริ่ม</small></button>
       <div class="live" id="live"></div>
       <label class="importlink" for="audio-file">หรือนำเข้าไฟล์เสียงที่อัดไว้</label>
       <input type="file" id="audio-file" accept="audio/*" multiple hidden>
-    </div>
-    <div class="quick">
-      <button class="qbtn" id="q-feed">บันทึกการกิน</button>
-      <button class="qbtn" id="q-new">บันทึกอาการ ไม่อัดเสียง</button>
     </div>
     <div class="card" id="sleepcard"></div>
     <div id="episode"></div>
@@ -235,6 +239,21 @@ a.btn{text-decoration:none;display:inline-block}
 
   <!-- PROFILE -->
   <section id="pane-baby" hidden style="display:flex;flex-direction:column;gap:16px">
+    <div class="chips"><button class="chip" type="button" data-jump="growth-card">น้ำหนัก / ความยาว</button><button class="chip" type="button" data-jump="dev-alerts">แจ้งเตือน</button><button class="chip" type="button" data-jump="tl-card">ไทม์ไลน์</button><button class="chip" type="button" data-jump="baby-form">ข้อมูลน้อง</button></div>
+    <div class="card" id="growth-card">
+      <h2>น้ำหนักและความยาว</h2>
+      <div class="formgrid">
+        <div class="field" style="grid-column:1/-1"><label for="gw-date">วันที่วัด</label><input id="gw-date" type="date"></div>
+        <div class="field"><label for="gw-kg">น้ำหนัก (kg)</label><input id="gw-kg" type="number" step="0.01" inputmode="decimal" placeholder="เช่น 6.20"></div>
+        <div class="field"><label for="gw-cm" id="gw-cm-lb">ความยาว (cm)</label><input id="gw-cm" type="number" step="0.1" inputmode="decimal" placeholder="เช่น 61.5"></div>
+      </div>
+      <div class="row"><button class="btn" id="gw-add" type="button">บันทึก</button><span class="status" id="gw-st"></span></div>
+      <details><summary>วิธีวัดให้แม่น</summary><ul class="howto"><li>น้ำหนัก: ถอดเสื้อผ้าและผ้าอ้อม ใช้เครื่องเดิม ชั่งเวลาใกล้เคียงเดิม เช่น ก่อนมื้อเช้า</li><li>อายุต่ำกว่า 2 ปี: วัดนอนหงาย ใช้ 2 คน คนหนึ่งประคองศีรษะชิดขอบ อีกคนเหยียดเข่าตรงและตั้งฝ่าเท้าฉาก</li><li>อายุ 2 ปีขึ้นไป: ยืนวัดเท้าเปล่า ส้นเท้า ก้น และศีรษะชิดผนัง</li><li>วัดความยาว 2 ครั้ง ถ้าต่างกันเกิน 0.7 ซม. ให้วัดใหม่</li></ul></details>
+      <div id="gw-report" class="gwrep"></div>
+      <div class="chips" id="gw-kind"></div>
+      <div id="gw-chart" class="gwchart"></div>
+      <div id="gw-list"></div>
+    </div>
     <div class="card" id="dev-alerts"></div>
     <div class="card" id="dev-today"></div>
     <div class="card" id="tl-card">
@@ -246,19 +265,9 @@ a.btn{text-decoration:none;display:inline-block}
         <li>ตารางวัคซีนเด็กไทย สมาคมโรคติดเชื้อในเด็กแห่งประเทศไทย 2568 และแผนสร้างเสริมภูมิคุ้มกันโรคของกระทรวงสาธารณสุข 2569 (PCV 2, 4, 12 เดือน และไข้หวัดใหญ่สำหรับเด็กต่ำกว่า 5 ปี)</li>
         <li>PURPLE crying: Cleveland Clinic / National Center on Shaken Baby Syndrome</li>
         <li>วงจรการนอนเริ่มเป็นรูปแบบราว 4 เดือน: American Academy of Pediatrics ส่วนช่วง regression อื่นเป็นช่วงที่พ่อแม่รายงานบ่อย ไม่ใช่เกณฑ์ทางการแพทย์</li>
+        <li>เกณฑ์น้ำหนักและความยาว: กรมอนามัย เด็กไทยอายุ 0–5 ปี (มาตรฐาน WHO 2006)</li>
         <li>ชั่วโมงนอนที่แนะนำ: National Sleep Foundation · อาหารตามวัยและหน้าจอ: WHO · คัดกรองพัฒนาการ DSPM: กระทรวงสาธารณสุข</li>
         <li>ตารางนัดจริงอาจต่างตามยี่ห้อวัคซีนและโรงพยาบาล ให้ยึดตามที่แพทย์นัดในสมุดบันทึกสุขภาพแม่และเด็ก</li></ul></details>
-    </div>
-    <div class="card" id="growth-card">
-      <h2>น้ำหนักและความยาว</h2>
-      <div id="gw-chart" class="gwchart"></div>
-      <div class="formgrid">
-        <div class="field"><label for="gw-date">วันที่ชั่ง</label><input id="gw-date" type="date"></div>
-        <div class="field"><label for="gw-kg">น้ำหนัก (kg)</label><input id="gw-kg" type="number" step="0.01" min="0.5" max="20" inputmode="decimal"></div>
-        <div class="field"><label for="gw-cm">ความยาว (cm)</label><input id="gw-cm" type="number" step="0.1" min="25" max="110" inputmode="decimal"></div>
-      </div>
-      <div class="row"><button class="btn" id="gw-add" type="button">เพิ่มบันทึก</button><span class="status" id="gw-st"></span></div>
-      <div id="gw-list"></div>
     </div>
     <div class="card"><h2>คำแนะนำตามช่วงอายุ</h2><p class="hint">แตะแต่ละช่วงเพื่อดูรายละเอียด ช่วงปัจจุบันเปิดไว้ให้แล้ว</p><div id="dev-timeline" class="devtl"></div></div>
     <div class="card">
@@ -318,7 +327,7 @@ a.btn{text-decoration:none;display:inline-block}
 'use strict';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const APP_VERSION='9'; // keep in step with version.json
+const APP_VERSION='10'; // keep in step with version.json
 const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const IS_APP=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
 let babies=[],baby=null; // active baby profile
@@ -843,21 +852,159 @@ function renderInsights(){
 }
 
 /* ---------------- development, growth & sleep ----------------
-   WHO weight-for-age LMS (weeks 0–13, then months 4–12), from the WHO
-   Child Growth Standards tables. Rows are [ageDays, L, M, S]. */
-const WHO_W={
- m:[[0,.3487,3.3464,.14602],[7,.2776,3.4879,.14483],[14,.2581,3.7529,.14142],[21,.2442,4.0603,.13807],[28,.2331,4.3671,.13497],[35,.2237,4.6590,.13215],[42,.2155,4.9303,.12960],[49,.2081,5.1817,.12729],[56,.2014,5.4149,.12520],[63,.1952,5.6319,.12330],[70,.1894,5.8346,.12157],[77,.1840,6.0242,.12001],[84,.1789,6.2019,.11860],[91,.1740,6.3690,.11732],
-    [121.75,.1553,7.0023,.11316],[152.19,.1395,7.5105,.11080],[182.63,.1257,7.9340,.10958],[213.06,.1134,8.2970,.10902],[243.5,.1021,8.6151,.10882],[273.94,.0917,8.9014,.10881],[304.38,.0820,9.1649,.10891],[334.81,.0730,9.4122,.10906],[365.25,.0644,9.6479,.10925],[395.69,0.0563,9.8749,0.10949],[426.12,0.0487,10.0953,0.10976],[456.56,0.0413,10.3108,0.11007],[487.00,0.0343,10.5228,0.11041],[517.44,0.0275,10.7319,0.11079],[547.88,0.0211,10.9385,0.11119],[578.31,0.0148,11.143,0.11164],[608.75,0.0087,11.3462,0.11211],[639.19,0.0029,11.5486,0.11261],[669.62,-0.0028,11.7504,0.11314],[700.06,-0.0083,11.9514,0.11369],[730.50,-0.0137,12.1515,0.11426],[760.94,-0.0189,12.3502,0.11485],[791.38,-0.024,12.5466,0.11544],[821.81,-0.0289,12.7401,0.11604],[852.25,-0.0337,12.9303,0.11664],[882.69,-0.0385,13.1169,0.11723],[913.12,-0.0431,13.3,0.11781],[943.56,-0.0476,13.4798,0.11839],[974.00,-0.052,13.6567,0.11896],[1004.44,-0.0564,13.8309,0.11953],[1034.88,-0.0606,14.0031,0.12008],[1065.31,-0.0648,14.1736,0.12062],[1095.75,-0.0689,14.3429,0.12116]],
- f:[[0,.3809,3.2322,.14171],[7,.2671,3.3388,.14600],[14,.2304,3.5693,.14339],[21,.2024,3.8352,.14060],[28,.1789,4.0987,.13805],[35,.1582,4.3476,.13583],[42,.1395,4.5793,.13392],[49,.1224,4.7950,.13228],[56,.1065,4.9959,.13087],[63,.0918,5.1842,.12966],[70,.0779,5.3618,.12861],[77,.0648,5.5295,.12770],[84,.0525,5.6883,.12691],[91,.0407,5.8393,.12622],
-    [121.75,-.0050,6.4237,.12402],[152.19,-.0430,6.8985,.12274],[182.63,-.0756,7.2970,.12204],[213.06,-.1039,7.6422,.12178],[243.5,-.1288,7.9487,.12181],[273.94,-.1507,8.2254,.12199],[304.38,-.1700,8.4800,.12223],[334.81,-.1872,8.7192,.12247],[365.25,-.2024,8.9481,.12268],[395.69,-0.2158,9.1699,0.12283],[426.12,-0.2278,9.387,0.12294],[456.56,-0.2384,9.6008,0.12299],[487.00,-0.2478,9.8124,0.12303],[517.44,-0.2562,10.0226,0.12306],[547.88,-0.2637,10.2315,0.12309],[578.31,-0.2703,10.4393,0.12315],[608.75,-0.2762,10.6464,0.12323],[639.19,-0.2815,10.8534,0.12335],[669.62,-0.2862,11.0608,0.1235],[700.06,-0.2903,11.2688,0.12369],[730.50,-0.2941,11.4775,0.1239],[760.94,-0.2975,11.6864,0.12414],[791.38,-0.3005,11.8947,0.12441],[821.81,-0.3032,12.1015,0.12472],[852.25,-0.3057,12.3059,0.12506],[882.69,-0.308,12.5073,0.12545],[913.12,-0.3101,12.7055,0.12587],[943.56,-0.312,12.9006,0.12633],[974.00,-0.3138,13.093,0.12683],[1004.44,-0.3155,13.2837,0.12737],[1034.88,-0.3171,13.4731,0.12794],[1065.31,-0.3186,13.6618,0.12855],[1095.75,-0.3201,13.8503,0.12919]]
+   WHO Child Growth Standards, rows are [x, L, M, S]: w weight by age in days, l length/height by age in days,
+   wl weight by length and wh weight by height in cm. Thinned from the daily tables; values in between are interpolated. */
+const WHO={
+ w:{m:[[0,.3487,3.3464,.14602],[1,.3127,3.3174,.14693],[2,.3029,3.337,.14676],[4,.2903,3.3915,.14611],[8,.2742,3.5222,.14436],[12,.2628,3.671,.14241],[17,.2517,3.8828,.13996],[29,.2317,4.41,.13455],[37,.2213,4.7386,.13139],[45,.2122,5.0404,.12858],[54,.2032,5.35,.12577],[64,.1943,5.6617,.12304],[75,.1855,5.9713,.12044],[88,.1761,6.2986,.11785],[103,.1663,6.6338,.11544],[120,.1563,6.9699,.11334],[140,.1456,7.3187,.11158],[162,.1349,7.655,.11031],[188,.1235,8.0021,.10944],[219,.1111,8.3621,.10896],[257,.0974,8.7453,.1088],[307,.0812,9.1868,.10892],[379,.0607,9.7514,.10936],[494,.0327,10.5712,.1105],[740,-.0153,12.2137,.11444],[893,-.0401,13.1793,.11742],[1075,-.0661,14.2276,.1208],[1575,-.1254,16.9709,.12989],[1856,-.1534,18.4968,.1358]],
+    f:[[0,.3809,3.2322,.14171],[1,.3259,3.1957,.14578],[2,.3101,3.2104,.14637],[4,.2891,3.2558,.14658],[8,.2609,3.3687,.14569],[12,.2397,3.4983,.1442],[17,.2177,3.6818,.14218],[29,.1758,4.1353,.13771],[37,.1526,4.4155,.13526],[46,.1295,4.7044,.13295],[56,.1065,4.9959,.13087],[68,.0818,5.3121,.12889],[81,.0577,5.6213,.12724],[96,.0327,5.9427,.12577],[113,.0071,6.2693,.12453],[132,-.0185,6.5939,.12351],[153,-.0439,6.91,.12271],[178,-.0709,7.2403,.12212],[208,-.0995,7.5878,.1218],[244,-.1292,7.9534,.12181],[288,-.1599,8.3453,.12209],[350,-.195,8.8344,.12258],[459,-.2392,9.6178,.123],[745,-.2957,11.577,.12401],[915,-.3102,12.7176,.1259],[1159,-.3231,14.2411,.13065],[1534,-.3392,16.5044,.14083],[1856,-.3531,18.389,.14892]]},
+ l:{m:[[0,1,49.8842,.03795],[15,1,52.4978,.03645],[33,1,55.0714,.03544],[52,1,57.4349,.03458],[75,1,59.892,.03375],[100,1,62.1826,.03306],[127,1,64.261,.03247],[161,1,66.4256,.03191],[209,1,68.9662,.03142],[289,1,72.6253,.03117],[386,1,76.5506,.03148],[506,1,80.8622,.03239],[645,1,85.3108,.03382],[730,1,87.8018,.03479],[731,1,87.1303,.03508],[888,1,91.3151,.03679],[1076,1,95.6565,.03844],[1332,1,100.8978,.03998],[1856,1,110.4969,.04226]],
+    f:[[0,1,49.1477,.0379],[15,1,51.651,.0369],[33,1,54.0031,.03633],[53,1,56.266,.03584],[76,1,58.4922,.03542],[104,1,60.8036,.03504],[136,1,63.0354,.03474],[177,1,65.4298,.0345],[240,1,68.5855,.0344],[328,1,72.4865,.03461],[433,1,76.6395,.03519],[558,1,81.0468,.03605],[703,1,85.6075,.03713],[730,1,86.4008,.03733],[731,1,85.7299,.03764],[896,1,90.2427,.03881],[1098,1,95.1027,.04008],[1354,1,100.6063,.04142],[1669,1,106.6376,.04283],[1856,1,109.9352,.04358]]},
+ wl:{m:[[45,-.3521,2.441,.09182],[47.6,-.3521,2.8782,.0903],[48.8,-.3521,3.0931,.0896],[50,-.3521,3.3278,.0889],[51.2,-.3521,3.5812,.08819],[52.3,-.3521,3.833,.08753],[53.4,-.3521,4.1092,.08687],[54.8,-.3521,4.4903,.08604],[57.2,-.3521,5.1844,.0847],[59.9,-.3521,5.9628,.08346],[61.8,-.3521,6.4735,.08284],[64.3,-.3521,7.0984,.08232],[68,-.3521,7.9674,.08214],[72.5,-.3521,8.9788,.08262],[75.8,-.3521,9.6639,.08305],[79.2,-.3521,10.3012,.08315],[82.1,-.3521,10.8524,.0827],[84.3,-.3521,11.3347,.08205],[91.1,-.3521,12.9804,.08029],[96.9,-.3521,14.3533,.08089],[100.2,-.3521,15.2187,.08206],[103.9,-.3521,16.2902,.08392],[107.7,-.3521,17.4894,.08611],[110,-.3521,18.2689,.08755]],
+    f:[[45,-.3833,2.4607,.09029],[47.9,-.3833,2.9565,.09051],[49.1,-.3833,3.1749,.09061],[50.2,-.3833,3.3929,.09069],[51.3,-.3833,3.6302,.09079],[52.5,-.3833,3.9105,.09089],[54,-.3833,4.2875,.09102],[59.7,-.3833,5.7971,.09136],[62.2,-.3833,6.4224,.09134],[65.2,-.3833,7.1269,.09117],[68.2,-.3833,7.7874,.09088],[72.2,-.3833,8.6078,.09041],[75.6,-.3833,9.2602,.08997],[79.5,-.3833,9.9892,.08946],[82,-.3833,10.514,.08918],[84.9,-.3833,11.1952,.08899],[95.7,-.3833,13.8914,.08975],[99.6,-.3833,14.9157,.09059],[102.7,-.3833,15.8164,.09146],[105.9,-.3833,16.8475,.0925],[108.9,-.3833,17.9152,.09359],[110,-.3833,18.3324,.09401]]},
+ wh:{m:[[65,-.3521,7.4327,.08217],[69.7,-.3521,8.5132,.08233],[73,-.3521,9.2347,.08278],[76.1,-.3521,9.8583,.08313],[81,-.3521,10.7718,.08279],[83.2,-.3521,11.2422,.08219],[87.5,-.3521,12.2871,.08076],[93.6,-.3521,13.7275,.08037],[97.3,-.3521,14.6316,.08122],[100.7,-.3521,15.5553,.08262],[104.6,-.3521,16.7201,.0847],[108.4,-.3521,17.9583,.08698],[112.1,-.3521,19.281,.08934],[117.6,-.3521,21.4031,.09276],[120,-.3521,22.353,.09424]],
+    f:[[65,-.3833,7.2402,.09113],[68,-.3833,7.893,.09083],[72.2,-.3833,8.7464,.09032],[75.8,-.3833,9.4252,.08985],[79.1,-.3833,10.0489,.08942],[81.6,-.3833,10.5811,.08915],[84.6,-.3833,11.2939,.08897],[95.5,-.3833,14.0186,.08984],[99.3,-.3833,15.0267,.09069],[102.4,-.3833,15.9396,.09158],[105.6,-.3833,16.9838,.09264],[108.7,-.3833,18.1033,.09378],[112.3,-.3833,19.5291,.09519],[118.7,-.3833,22.2554,.09775],[120,-.3833,22.8173,.09828]]}
 };
-function lmsAt(sex,day){const t=WHO_W[sex==='f'?'f':'m'];if(day<=0)return t[0].slice(1);
-  for(let i=1;i<t.length;i++)if(day<=t[i][0]){const a=t[i-1],b=t[i],r=(day-a[0])/(b[0]-a[0]);return [1,2,3].map(j=>a[j]+r*(b[j]-a[j]));}
-  return t[t.length-1].slice(1);}
-function zWeight(sex,day,kg){const [L,M,S]=lmsAt(sex,day);return (Math.pow(kg/M,L)-1)/(L*S);}
-function kgAtZ(sex,day,z){const [L,M,S]=lmsAt(sex,day);return M*Math.pow(1+L*S*z,1/L);}
+/* ---------------- growth: percentiles, categories, advice ----------------
+   Thailand's Department of Health uses the WHO Child Growth Standards (2006) for ages 0-5.
+   Categories use its cut-offs: 1.5 and 2 SD (3 SD for obesity). */
+function lms(kind,sex,x){
+  const t=WHO[kind][sex==='f'?'f':'m'];if(x<=t[0][0])return t[0].slice(1);
+  for(let i=1;i<t.length;i++)if(x<=t[i][0]){const a=t[i-1],b=t[i],r=(x-a[0])/(b[0]-a[0]);return [1,2,3].map(j=>a[j]+r*(b[j]-a[j]));}
+  return t[t.length-1].slice(1);
+}
+function valAtZ(kind,sex,x,z){const [L,M,S]=lms(kind,sex,x);return M*Math.pow(1+L*S*z,1/L);}
+function zOf(kind,sex,x,y){
+  const [L,M,S]=lms(kind,sex,x);const z=(Math.pow(y/M,L)-1)/(L*S);
+  if(kind==='l'||Math.abs(z)<=3)return z; // WHO: weight-based scores beyond 3 SD use the distance between SD2 and SD3
+  const s=z>0?1:-1,v=n=>M*Math.pow(1+L*S*n*s,1/L);return s*3+(y-v(3))/Math.abs(v(3)-v(2));
+}
 function normCdf(z){const t=1/(1+0.2316419*Math.abs(z)),d=0.3989423*Math.exp(-z*z/2);const p=d*t*(0.3193815+t*(-0.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;}
-function pctile(sex,day,kg){return Math.max(0.1,Math.min(99.9,100*normCdf(zWeight(sex,day,kg))));}
+function pText(z){const p=100*normCdf(z);return p<1?'ต่ำกว่า P1':p>99?'สูงกว่า P99':'P'+Math.round(p)}
+const zWeight=(sex,day,kg)=>zOf('w',sex,day,kg);
+const GCAT={
+ w:['น้ำหนักน้อยกว่าเกณฑ์','น้ำหนักค่อนข้างน้อย','น้ำหนักตามเกณฑ์','น้ำหนักค่อนข้างมาก','น้ำหนักมากเกินเกณฑ์'],
+ l:['เตี้ย','ค่อนข้างเตี้ย','สูงตามเกณฑ์','ค่อนข้างสูง','สูง'],
+ wl:['ผอม','ค่อนข้างผอม','สมส่วน','ท้วม','เริ่มอ้วน','อ้วน']
+};
+function gCat(kind,z){const i=z<-2?0:z<-1.5?1:z<=1.5?2:z<=2?3:(kind==='wl'&&z>3?5:4);
+  const lvl=i===2||(kind==='l'&&i>2)?'ok':(i===1||i===3||(kind==='w'&&i===4))?'watch':'doctor';return{i,t:GCAT[kind][i],lvl};}
+
+const lenWord=day=>day<731?'ความยาว':'ส่วนสูง';
+function growthAll(b){b=b||baby;const rows=[];if(!b)return rows;if(b.birth&&(b.bw||b.bl))rows.push({date:b.birth,kg:b.bw||null,cm:b.bl||null,birth:true});
+  (b.growth||[]).forEach(g=>rows.push(g));return rows.sort((x,y)=>x.date.localeCompare(y.date)||(x.birth?-1:1));}
+function growthRows(){return growthAll().filter(r=>r.kg)}
+
+/* Everything the growth card says, from the baby's own measurements */
+function growthReport(b){
+  b=b||baby;const all=growthAll(b);if(!b||!b.birth||!b.sex||!all.length)return null;
+  const sx=b.sex,D=r=>Math.round((new Date(r.date+'T00:00:00')-new Date(b.birth+'T00:00:00'))/86400000);
+  const ws=all.filter(r=>r.kg),ls=all.filter(r=>r.cm);const today=Math.floor((Date.now()-new Date(b.birth+'T00:00:00'))/86400000);
+  const m={},find=[];const add=(lvl,text)=>find.push({lvl,text});
+  const w=ws[ws.length-1],l=ls[ls.length-1];
+  if(w){const d=D(w),z=zOf('w',sx,d,w.kg);m.w={r:w,d,z,cat:gCat('w',z)};}
+  if(l){const d=D(l),z=zOf('l',sx,d,l.cm);m.l={r:l,d,z,cat:gCat('l',z)};}
+  if(w&&l){ // body shape needs both measured close together
+    const near=ls.filter(r=>Math.abs(D(r)-D(w))<=(D(w)<365?7:30)).pop();
+    if(near){const k=D(w)<731?'wl':'wh',t=WHO[k][sx==='f'?'f':'m'];if(near.cm>=t[0][0]&&near.cm<=t[t.length-1][0]){const z=zOf(k,sx,near.cm,w.kg);m.s={r:w,cm:near.cm,z,cat:gCat('wl',z)};}}
+  }
+  // weight trend against the baby's own line
+  if(ws.length>1){
+    const d=m.w.d,prevs=ws.slice(0,-1);const ref=prevs.filter(r=>d-D(r)>=14).pop()||prevs.filter(r=>d-D(r)>=5).pop();
+    if(ref){const rd=D(ref),n=d-rd,rz=zOf('w',sx,rd,ref.kg),gain=(w.kg-ref.kg)*1000,want=(valAtZ('w',sx,d,rz)-valAtZ('w',sx,rd,rz))*1000,dz=m.w.z-rz;
+      m.trend={ref,n,gain,want,dz};
+      const s=(ref.birth?'แรกคลอด':fmtDateShort(ref.date))+' ถึง '+fmtDateShort(w.date);
+      if(gain<0&&d>14)add('doctor','น้ำหนักลดลง '+Math.round(-gain)+' g ('+s+') ชั่งซ้ำด้วยเครื่องเดิมวันนี้ ถ้ายังลดจริง ให้พบแพทย์โดยเร็ว');
+      else if(d<=14&&ref.birth&&gain<-0.1*ref.kg*1000)add('doctor','น้ำหนักลดจากแรกคลอดเกิน 10% ให้พบแพทย์วันนี้');
+      else if(d>14&&ref.birth&&gain<=0)add('doctor','น้ำหนักยังไม่กลับมาเท่าแรกคลอดหลัง 2 สัปดาห์ ให้พบแพทย์');
+      else if(dz<=-1.34)add('doctor','เส้นน้ำหนักตกจาก '+pText(rz)+' เป็น '+pText(m.w.z)+' ('+s+') ข้ามเส้นหลักราว 2 ช่วง ควรนัดกุมารแพทย์ภายในสัปดาห์นี้');
+      else if(dz<=-0.67&&!ref.birth)add('watch','เส้นน้ำหนักลดจาก '+pText(rz)+' เป็น '+pText(m.w.z)+' ('+s+') ชั่งซ้ำใน 1 สัปดาห์ ถ้ายังลดต่อให้ปรึกษาแพทย์');
+      else if(dz>=1.34&&!ref.birth)add('watch','น้ำหนักขึ้นเร็วกว่าเส้นเดิมมาก ('+pText(rz)+' เป็น '+pText(m.w.z)+') ชั่งซ้ำ และเล่าให้แพทย์ฟังในนัดถัดไป');
+      else add('ok','น้ำหนักขึ้น '+Math.round(gain)+' g ใน '+n+' วัน ถ้าโตตามเส้นเดิมจะขึ้นราว '+Math.round(want)+' g');
+      const pv=ws[ws.length-2],pn=d-D(pv);if(pv!==ref&&pn>=3&&d>14&&w.kg<pv.kg)add('watch','น้ำหนักลดจากครั้งก่อน '+Math.round((pv.kg-w.kg)*1000)+' g ใน '+pn+' วัน ชั่งซ้ำด้วยเครื่องเดิมใน 2–3 วัน ถ้ายังลด ให้พบแพทย์');
+    }
+  }
+  if(ls.length>1){
+    const p=ls[ls.length-2],pd=D(p);
+    if(l.cm<p.cm-0.5&&!(pd<731&&m.l.d>=731))add('watch',lenWord(m.l.d)+'ลดลงจากครั้งก่อน ซึ่งมักเกิดจากการวัด ให้วัดซ้ำโดยมี 2 คนช่วยกัน');
+    const ref=ls.filter(r=>m.l.d-D(r)>=56&&!r.birth).shift();
+    if(ref){const rz=zOf('l',sx,D(ref),ref.cm);if(m.l.z-rz<=-1)add('doctor','เส้น'+lenWord(m.l.d)+'ลดจาก '+pText(rz)+' เป็น '+pText(m.l.z)+' วัดซ้ำ แล้วนัดกุมารแพทย์');}
+  }
+  // where the baby stands now
+  if(m.w&&m.w.cat.lvl!=='ok')add(m.w.z<-3?'urgent':m.w.cat.lvl,m.w.cat.t+' ('+pText(m.w.z)+')');
+  if(m.l&&m.l.cat.lvl!=='ok')add(m.l.cat.lvl,m.l.cat.t+' ('+pText(m.l.z)+')');
+  if(m.s&&m.s.cat.lvl!=='ok')add(m.s.z<-3?'urgent':m.s.cat.lvl,'รูปร่าง'+m.s.cat.t+' เมื่อเทียบน้ำหนักกับ'+lenWord(m.w.d));
+  const rank={urgent:0,doctor:1,watch:2,ok:3};find.sort((a,c)=>rank[a.lvl]-rank[c.lvl]);
+  const lvl=find.length?find[0].lvl:'ok';
+  return{m,find,lvl,today,advice:growthAdvice(b,m,lvl,today)};
+}
+function growthAdvice(b,m,lvl,day){
+  const out=[];const low=(m.s?m.s.z< -1.5:m.w&&m.w.z< -1.5)||(m.trend&&m.trend.dz<=-0.67&&!m.trend.ref.birth)||(m.trend&&m.trend.gain<0&&day>14);
+  const high=m.s?m.s.z>1.5:m.w&&m.w.z>2;const short=m.l&&m.l.z<-1.5;const breast=b.feedPlan!=='formula',formula=b.feedPlan==='formula'||b.feedPlan==='mixed';
+  if(lvl==='urgent')out.push('พาน้องไปโรงพยาบาลวันนี้ พร้อมสมุดสีชมพูและข้อมูลในหน้านี้');
+  if(lvl==='doctor')out.push('นัดกุมารแพทย์ และนำสมุดสีชมพูกับกราฟหน้านี้ไปด้วย');
+  if(low){
+    if(day<183){
+      out.push('ให้นมบ่อยขึ้น อย่างน้อย 8 ครั้งต่อวัน และไม่เว้นช่วงกลางคืนนาน');
+      if(breast)out.push('ให้คลินิกนมแม่ดูการอมเต้า ถ้าปั๊ม ให้ปั๊มเพิ่มหลังมื้อ');
+      if(formula)out.push('ชงนมผงตามสัดส่วนข้างกระป๋องพอดี ไม่ชงจางและไม่ชงเข้มขึ้นเอง');
+      out.push('ยังไม่ให้น้ำ กล้วย หรือข้าวบด เพราะจะทำให้กินนมได้น้อยลง','นับผ้าอ้อมเปียก ถ้าน้อยกว่า 6 ครั้งต่อวัน ซึม หรือไม่ยอมกิน ให้พบแพทย์วันนั้น');
+    }else{
+      out.push('ให้อาหารก่อนนมในมื้อหลัก '+(day<243?'วันละ 1–2 มื้อ':day<274?'วันละ 2 มื้อ':'วันละ 3 มื้อ')+' และเพิ่มไข่ ตับ ปลา หรือเนื้อสัตว์ทุกมื้อ','เติมน้ำมันพืชราวครึ่งถึง 1 ช้อนชาในอาหารแต่ละมื้อ ช่วยเพิ่มพลังงาน','ไม่ให้น้ำหวานหรือขนมแทนมื้ออาหาร','จดอาหารและนม 3 วันไปให้แพทย์ดู');
+    }
+  }else if(high){
+    out.push('ไม่ต้องลดนมหรืออาหารเอง เด็กวัยนี้ห้ามลดน้ำหนัก');
+    if(day<183)out.push('ให้กินตามสัญญาณหิว หยุดเมื่อน้องหันหน้าหนีหรือคายจุก ไม่ต้องกินให้หมดขวด','เพิ่มเวลานอนคว่ำเล่นตอนตื่นโดยมีคนเฝ้า');
+    else out.push('งดน้ำหวาน น้ำผลไม้ และนมรสหวาน เลิกขวดนมมื้อดึกเมื่อแพทย์เห็นด้วย','ให้คลาน เดิน และเล่นเยอะๆ ทุกวัน');
+    out.push('ให้แพทย์ดูกราฟในนัดถัดไป');
+  }else if(lvl!=='doctor'){
+    out.push(day<183?'ให้นมตามที่น้องขอแบบเดิม ยังไม่ต้องเสริมอาหารอื่นก่อน 6 เดือน เว้นแต่แพทย์แนะนำ':'ให้อาหารตามวัยครบหมู่ร่วมกับนมแบบเดิม');
+  }
+  if(short)out.push('วัด'+lenWord(day)+'ซ้ำก่อน เพราะคลาดเคลื่อนง่าย ถ้ายังต่ำ ให้แพทย์ดูร่วมกับความสูงของพ่อแม่และความยาวแรกคลอด');
+  if(breast&&day>=100&&day<200)out.push('ถามแพทย์เรื่องธาตุเหล็กเสริมในช่วง 4–6 เดือน โดยเฉพาะเด็กที่กินนมแม่เป็นหลัก');
+  if(!m.l)out.push('ยังไม่มี'+lenWord(day)+' วัดเพิ่มเพื่อประเมินว่าสมส่วนหรือไม่');
+  else if(!m.s)out.push('ชั่งน้ำหนักและวัด'+lenWord(day)+'วันเดียวกัน เพื่อประเมินว่าสมส่วนหรือไม่');
+  return out;
+}
+const nextWeigh=day=>day<183?14:day<731?30:90,nextLen=day=>day<731?30:90;
+const GLVL={ok:['อยู่ในเกณฑ์ดี','var(--ok)'],watch:['ควรติดตาม','var(--c-hunger)'],doctor:['ควรปรึกษาแพทย์','var(--crit)'],urgent:['ไปโรงพยาบาลวันนี้','var(--crit)']};
+function renderGrowthReport(){
+  const el=$('#gw-report');if(!el||!baby)return;const day=ageDay(Date.now());
+  if(day==null||!baby.sex){el.innerHTML='<p class="hint">ใส่'+(day==null?'วันเกิด':'')+(day==null&&!baby.sex?'และ':'')+(!baby.sex?'เพศ':'')+'ของน้องก่อน จึงจะประเมินเปอร์เซ็นไทล์ได้</p><button class="btn ghost" type="button" id="gw-prof">กรอกข้อมูลน้อง</button>';$('#gw-prof').onclick=()=>jumpTo('baby-form');return;}
+  const R=growthReport();if(!R){el.innerHTML='<p class="hint">กรอกน้ำหนักหรือความยาวครั้งแรก แล้วผลประเมินจะขึ้นตรงนี้</p>';return;}
+  const m=R.m,lv=GLVL[R.lvl],stale=m.w&&R.today-m.w.d>nextWeigh(R.today)*2;
+  const tile=(k,v,x,sub)=>'<div class="tile"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div><div class="k">'+(x?'<b style="color:var(--ink)">'+esc(pText(x.z))+'</b> · '+esc(x.cat.t):esc(sub||''))+'</div></div>';
+  el.innerHTML='<div class="row" style="justify-content:space-between"><h3>ผลประเมิน</h3><span class="pill" style="background:'+lv[1]+'">'+lv[0]+'</span></div>'+
+    (stale?'<p class="hint">น้ำหนักล่าสุดวัดเมื่อ '+fmtDateShort(m.w.r.date)+' ผลนี้เป็นของวันนั้น ชั่งใหม่เพื่อดูผลปัจจุบัน</p>':'')+
+    '<div class="tiles">'+tile('น้ำหนักตามอายุ',m.w?m.w.r.kg.toFixed(2)+' kg':'–',m.w,'ยังไม่ได้ชั่ง')+tile(lenWord(R.today)+'ตามอายุ',m.l?m.l.r.cm+' cm':'–',m.l,'ยังไม่ได้วัด')+tile('รูปร่าง',m.s?m.s.cat.t:'–',m.s&&{z:m.s.z,cat:{t:'น้ำหนักเทียบ'+lenWord(R.today)}},'ต้องมีทั้งสองค่าในวันใกล้กัน')+'</div>'+
+    (R.find.length?'<ul class="watch">'+R.find.map(f=>'<li class="'+(f.lvl==='ok'?'good':f.lvl==='watch'?'warn':'bad')+'">'+esc(f.text)+'</li>').join('')+'</ul>':'')+
+    (R.advice.length?'<h3>คำแนะนำ</h3><ol class="steps">'+R.advice.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>':'')+
+    '<p class="hint">P50 คือค่ากลาง เด็กที่อยู่ P10 หรือ P90 ก็ปกติได้ สิ่งสำคัญคือโตตามเส้นของตัวเอง ถ้าคลอดก่อน 37 สัปดาห์ ต้องให้แพทย์คิดอายุปรับแก้</p>';
+}
+let gwKind='w';
+function renderGrowthChart(){
+  renderGrowthReport();
+  const el=$('#gw-chart');if(!el||!baby)return;const sex=baby.sex,wt=gwKind==='w';
+  if(!sex||!baby.birth){el.innerHTML='';$('#gw-kind').hidden=true;return;}$('#gw-kind').hidden=false;
+  chipGroup($('#gw-kind'),[['w','กราฟน้ำหนัก'],['l','กราฟความยาว']],k=>gwKind===k,k=>{gwKind=k;renderGrowthChart();});
+  const g=growthAll().filter(r=>wt?r.kg:r.cm),val=r=>wt?r.kg:r.cm;
+  const day=Math.max(0,ageDay(Date.now())||0);const maxD=Math.min(1826,Math.max(91,Math.ceil((day+28)/7)*7));
+  const W=520,H=280,pl=38,pr=40,pt=12,pb=28;const lines=[[-1.881,'P3'],[-1.036,'P15'],[0,'P50'],[1.036,'P85'],[1.881,'P97']];
+  const pad=wt?0.3:1.5,hi=Math.max(valAtZ(gwKind,sex,maxD,2.2),...g.map(val))+pad,lo=Math.max(0,Math.min(valAtZ(gwKind,sex,0,-2.2),...g.map(val))-pad);
+  const X=d=>pl+(W-pl-pr)*d/maxD,Y=k=>pt+(H-pt-pb)*(1-(k-lo)/(hi-lo));
+  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="กราฟ'+(wt?'น้ำหนัก':'ความยาว')+'เทียบเปอร์เซ็นไทล์">';
+  const gs=wt?(hi-lo>12?2:1):(hi-lo>40?10:5);
+  for(let k=Math.ceil(lo/gs)*gs;k<=hi;k+=gs)svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(k).toFixed(1)+'" y2="'+Y(k).toFixed(1)+'" stroke="var(--line)"/><text x="'+(pl-6)+'" y="'+(Y(k)+4).toFixed(1)+'" font-size="12" text-anchor="end" fill="var(--muted)">'+k+'</text>';
+  const st=maxD<=130?14:maxD<=200?28:maxD<=400?60.875:182.625;for(let d=0;d<=maxD;d+=st)svg+='<text x="'+X(d).toFixed(1)+'" y="'+(H-8)+'" font-size="12" text-anchor="middle" fill="var(--muted)">'+(maxD<=200?Math.round(d/7)+' สป.':Math.round(d/30.4375)+' ด.')+'</text>';
+  lines.forEach(([z,lab])=>{let p='';const inc=Math.max(1,Math.round(maxD/80));for(let d=0;d<=maxD;d+=inc)p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(valAtZ(gwKind,sex,d,z)).toFixed(1);
+    svg+='<path d="'+p+'" fill="none" stroke="var(--muted)" stroke-width="'+(z===0?1.8:1)+'" opacity="'+(z===0?.9:.55)+'"'+(z===0?'':' stroke-dasharray="4 3"')+'/><text x="'+(W-pr+5)+'" y="'+(Y(valAtZ(gwKind,sex,maxD,z))+4).toFixed(1)+'" font-size="12" fill="var(--muted)">'+lab+'</text>';});
+  const pts=g.map(r=>[X(dateAgeDay(r.date)),Y(val(r))]);if(pts.length>1)svg+='<path d="'+pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')+'" fill="none" stroke="var(--accent)" stroke-width="2.4"/>';
+  pts.forEach((p,i)=>svg+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(i===pts.length-1?5.5:4)+'" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"/>');
+  el.innerHTML='<div class="gwsvg">'+svg+'</svg></div><p class="hint">'+(wt?'กิโลกรัม':'เซนติเมตร')+' ตามอายุ เทียบเกณฑ์กรมอนามัยสำหรับ'+(sex==='f'?'เด็กหญิง':'เด็กชาย')+'อายุ 0–5 ปี ซึ่งใช้มาตรฐาน WHO เส้นทึบเทาคือค่ากลาง'+(pts.length?'':' ยังไม่มีข้อมูล'+(wt?'น้ำหนัก':'ความยาว')+'ของน้อง')+'</p>';
+}
+function jumpTo(id){const el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function openGrowth(){editing=null;renderBabyPane();showTab('baby');setTimeout(()=>{jumpTo('growth-card');$('#gw-kg').focus({preventScroll:true});},60);}
+$('#q-grow').onclick=openGrowth;
+document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>jumpTo(b.dataset.jump));
 
 function birthMs(){return baby&&baby.birth?new Date(baby.birth+'T00:00:00').getTime():null}
 function ageDay(ts){const b=birthMs();return b==null?null:Math.floor((ts-b)/86400000)}
@@ -979,7 +1126,6 @@ const TARGET={feeds:[8,12],sleepH:[14,17]}; // 0–3 months (feeds per day; NSF 
 function sleepTarget(day){return day<=91?'14–17':day<=365?'12–15':day<=730?'11–14':'10–13'} // NSF recommended hours/day
 function feedTarget(day){return day<=91?'8–12 มื้อ/วัน':day<=182?'นมตามที่น้องขอ':'นม + อาหารตามวัย'}
 function dayStart(ms){const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()}
-function growthRows(){const b=baby;const rows=[];if(b&&b.bw&&b.birth)rows.push({date:b.birth,kg:b.bw,cm:b.bl,birth:true});(b&&b.growth||[]).forEach(g=>rows.push(g));return rows.filter(r=>r.kg).sort((x,y)=>x.date.localeCompare(y.date));}
 
 function todayWatch(){
   // personalised list for today, from the logs
@@ -996,8 +1142,10 @@ function todayWatch(){
   else if(!sleeps.some(x=>x.start))out.push(['info','ยังไม่มีบันทึกการนอน ใช้ปุ่ม "น้องหลับแล้ว" ในหน้าตอนนี้ แอปจะช่วยดูช่วงตื่นให้']);
   const cries=entries.filter(e=>e.ts>=t0).length;if(cries>=4)out.push(['info','วันนี้ร้อง '+cries+' ครั้ง'+(day<=150?' ช่วงอายุนี้การร้องมากเป็นเรื่องปกติ มักพีคในเดือนที่ 2 แล้วลดลงเมื่อ 3–5 เดือน':' ลองดูแท็บวิเคราะห์ว่ามีรูปแบบซ้ำหรือไม่')]);
   const g=growthRows();const last=g[g.length-1];
-  if(!last||(now-new Date(last.date+'T00:00:00').getTime())>7*86400000)out.push(['info','ไม่ได้ชั่งน้ำหนักเกิน 7 วัน ชั่งสัปดาห์ละครั้งด้วยเครื่องเดิม แล้วบันทึกในหน้าพัฒนาการ']);
-  if(baby.sex&&g.length>=2){const zs=g.map(r=>zWeight(baby.sex,dateAgeDay(r.date),r.kg));const dz=zs[zs.length-1]-Math.max(...zs);if(dz<-1.3)out.push(['warn','เปอร์เซ็นไทล์น้ำหนักลดลงจากจุดสูงสุดค่อนข้างมาก ควรปรึกษากุมารแพทย์']);}
+  const wd=nextWeigh(day),every=wd===14?'ทุก 2 สัปดาห์':wd===30?'เดือนละครั้ง':'ทุก 3 เดือน';
+  if(!last||day-dateAgeDay(last.date)>wd)out.push(['info','ถึงเวลาชั่งน้ำหนัก (วัยนี้ชั่ง'+every+') กดปุ่ม "น้ำหนัก / ความยาว" ในหน้าตอนนี้']);
+  const lc=growthAll().filter(r=>r.cm).pop();if(last&&(!lc||day-dateAgeDay(lc.date)>nextLen(day)))out.push(['info','ถึงเวลาวัด'+lenWord(day)+' ('+(day<731?'เดือนละครั้ง':'ทุก 3 เดือน')+')']);
+  const R=growthReport();if(R)R.find.filter(f=>f.lvl==='doctor'||f.lvl==='urgent').forEach(f=>out.push(['warn',f.text]));
   return out;
 }
 function stageHtml(s,open){
@@ -1021,9 +1169,9 @@ function renderDevToday(){
   const fT=feeds.filter(f=>f.ts>=t0),ml=fT.filter(isBottleLike).reduce((a,f)=>a+(f.ml||0),0);
   const slp=hasSleepData(t0)?sleepMinBetween(t0,now):null;const cries=entries.filter(e=>e.ts>=t0).length;
   const win=wakeWin(day);const g=growthRows();const last=g[g.length-1];
-  const pc=last&&baby.sex?pctile(baby.sex,dateAgeDay(last.date),last.kg):null;
+  const pc=last&&baby.sex?pText(zWeight(baby.sex,dateAgeDay(last.date),last.kg)):null;
   const tiles=[['กินวันนี้',fT.length+' มื้อ'+(ml?' · '+ml+' ml':''),feedTarget(day)],['นอนวันนี้',slp!=null?fmtDur(slp):'ยังไม่บันทึก','ทั้งวันควรราว '+sleepTarget(day)+' ชม.'],['ช่วงตื่นที่เหมาะ',win[0]+'–'+win[1]+' นาที','แนวทางคร่าวๆ ตามอายุ'],['ร้องวันนี้',cries+' ครั้ง',''],
-    ['น้ำหนักล่าสุด',last?last.kg.toFixed(2)+' kg':'–',pc!=null?'เปอร์เซ็นไทล์ '+Math.round(pc)+' (WHO)':(last&&!baby.sex?'ใส่เพศเพื่อดูเปอร์เซ็นไทล์':'')]];
+    ['น้ำหนักล่าสุด',last?last.kg.toFixed(2)+' kg':'–',pc!=null?pc+' เทียบเกณฑ์กรมอนามัย':(last&&!baby.sex?'ใส่เพศเพื่อดูเปอร์เซ็นไทล์':'')]];
   const w=todayWatch();
   box.innerHTML='<h2>'+esc(baby.nick)+' '+ageText(day)+'</h2><p class="hint" style="margin-top:-6px">'+esc(s.title)+' · '+esc(s.focus)+'</p>'+
     '<div class="tiles">'+tiles.map(([k,v,n])=>'<div class="tile"><div class="k">'+k+'</div><div class="v">'+esc(v)+'</div>'+(n?'<div class="k">'+esc(n)+'</div>':'')+'</div>').join('')+'</div>'+
@@ -1035,24 +1183,6 @@ function renderDevTimeline(){
   el.innerHTML=STAGES.map(s=>{const cur=day!=null&&day>=s.from&&day<=s.to,past=day!=null&&day>s.to;
     return '<details'+(cur?' open':'')+' class="'+(cur?'cur':past?'past':'')+'"><summary><span class="dot"></span><b>'+esc(s.title)+'</b> <span class="hint">วันที่ '+s.from+'–'+s.to+'</span><br><span class="hint">'+esc(s.focus)+'</span></summary>'+stageHtml(s)+'</details>';}).join('');
 }
-function renderGrowthChart(){
-  const el=$('#gw-chart');if(!el||!baby)return;const g=growthRows();const sex=baby.sex;
-  if(!sex){el.innerHTML='<p class="hint">ใส่เพศของน้องในฟอร์มด้านล่าง เพื่อเทียบกับกราฟมาตรฐาน WHO</p>';return;}
-  const day=Math.max(0,ageDay(Date.now())||0);const maxD=Math.min(1096,Math.max(91,Math.ceil((day+28)/7)*7));
-  const W=520,H=260,pl=34,pr=56,pt=10,pb=26;const lines=[[-1.881,'P3'],[-1.036,'P15'],[0,'P50'],[1.036,'P85'],[1.881,'P97']];
-  const maxKg=Math.max(kgAtZ(sex,maxD,2.2),...g.map(r=>r.kg))+0.3,minKg=Math.max(0,Math.min(kgAtZ(sex,0,-2.2),...g.map(r=>r.kg))-0.3);
-  const X=d=>pl+(W-pl-pr)*d/maxD,Y=k=>pt+(H-pt-pb)*(1-(k-minKg)/(maxKg-minKg));
-  let svg='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="กราฟน้ำหนักเทียบเปอร์เซ็นไทล์ WHO">';
-  for(let k=Math.ceil(minKg);k<=maxKg;k++)svg+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+Y(k).toFixed(1)+'" y2="'+Y(k).toFixed(1)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(pl-6)+'" y="'+(Y(k)+4).toFixed(1)+'" font-size="11" text-anchor="end" fill="var(--muted)">'+k+'</text>';
-  const step=maxD<=120?14:maxD<=400?30.4375:91.3125;for(let d=0;d<=maxD;d+=step)svg+='<text x="'+X(d).toFixed(1)+'" y="'+(H-8)+'" font-size="11" text-anchor="middle" fill="var(--muted)">'+(maxD<=120?Math.round(d/7)+'w':Math.round(d/30.4375)+'m')+'</text>';
-  lines.forEach(([z,lab])=>{let p='';for(let d=0;d<=maxD;d+=Math.max(1,Math.round(maxD/60)))p+=(p?'L':'M')+X(d).toFixed(1)+' '+Y(kgAtZ(sex,d,z)).toFixed(1);
-    svg+='<path d="'+p+'" fill="none" stroke="'+(z===0?'var(--muted)':'var(--line)')+'" stroke-width="'+(z===0?1.6:1.2)+'"'+(z===0?'':' stroke-dasharray="4 3"')+'/><text x="'+(W-pr+4)+'" y="'+(Y(kgAtZ(sex,maxD,z))+4).toFixed(1)+'" font-size="11" fill="var(--muted)">'+lab+'</text>';});
-  svg+='<line x1="'+X(day).toFixed(1)+'" x2="'+X(day).toFixed(1)+'" y1="'+pt+'" y2="'+(H-pb)+'" stroke="var(--accent)" stroke-width="1" stroke-dasharray="2 3" opacity=".6"/>';
-  const pts=g.map(r=>[X(dateAgeDay(r.date)),Y(r.kg)]);if(pts.length>1)svg+='<path d="'+pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join('')+'" fill="none" stroke="var(--accent)" stroke-width="2.2"/>';
-  pts.forEach((p,i)=>svg+='<circle cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="'+(i===pts.length-1?5:3.5)+'" fill="var(--accent)" stroke="var(--surface)" stroke-width="1.5"/>');
-  el.innerHTML='<div class="gwsvg">'+svg+'</svg></div><p class="hint">เส้นประคือเปอร์เซ็นไทล์ 3, 15, 85, 97 และเส้นทึบคือค่ากลาง (P50) ของ'+(sex==='f'?'เด็กหญิง':'เด็กชาย')+'ตามมาตรฐาน WHO สิ่งสำคัญคือน้องเติบโตตามเส้นของตัวเองสม่ำเสมอ ถ้าตกลงข้ามเส้นมาตรฐานมากกว่า 1 เส้น ควรปรึกษาแพทย์</p>';
-}
-
 /* ---------------- timeline 0–3 years: vaccines, sleep regressions, PURPLE crying, development & safety ----------------
    Vaccines follow the Thai national programme (government schedule 2569 / PIDST 2568): always confirm with the
    child's doctor and the Maternal & Child Health Handbook. day = age in days. */
@@ -1404,18 +1534,19 @@ function fillForm(b){
   renderGrowth(b);
 }
 function renderGrowth(b){
-  const g=[...(b.growth||[])].sort((x,y)=>y.date.localeCompare(x.date));
-  const birthRow=b.bw?[{date:b.birth,kg:b.bw,cm:b.bl,birth:true}]:[];
-  const rows=[...g,...birthRow];
-  if(!rows.length){$('#gw-list').innerHTML='<p class="hint">ยังไม่มีบันทึกน้ำหนัก</p>';return;}
-  $('#gw-list').innerHTML=rows.map((r,i)=>{
-    const prev=rows[i+1];let gain='';
-    if(prev&&r.kg&&prev.kg){const d=(new Date(r.date)-new Date(prev.date))/86400000;if(d>0)gain='+'+Math.round((r.kg-prev.kg)*1000/d)+' g/วัน';}
-    const pc=(b.sex&&r.kg&&b.birth)?Math.round(pctile(b.sex,Math.round((new Date(r.date+'T00:00:00')-new Date(b.birth+'T00:00:00'))/86400000),r.kg)):null;
-    if(pc!=null)gain=(gain?gain+' · ':'')+'P'+pc;
-    return '<div class="gwrow"><span>'+esc(new Date(r.date+'T00:00:00').toLocaleDateString('th-TH',{day:'numeric',month:'short',year:'numeric'}))+(r.birth?' (แรกคลอด)':'')+'</span><span class="num">'+(r.kg?r.kg.toFixed(2)+' kg':'–')+'</span><span class="num">'+(r.cm?r.cm+' cm':'')+'</span><span class="hint">'+gain+(r.birth?'':' <button class="chip" type="button" data-gdel="'+esc(r.date)+'" style="padding:2px 10px;font-size:12px">ลบ</button>')+'</span></div>';
-  }).join('');
-  $('#gw-list').querySelectorAll('[data-gdel]').forEach(btn=>btn.onclick=async()=>{b.growth=(b.growth||[]).filter(x=>x.date!==btn.dataset.gdel);await put('babies',b);if(baby.id===b.id)baby=b;renderGrowth(b);renderGrowthChart();renderDevToday();});
+  const rows=growthAll(b).reverse();
+  $('#gw-cm-lb').textContent=(b.birth?lenWord(Math.floor((Date.now()-new Date(b.birth+'T00:00:00'))/86400000)):'ความยาว')+' (cm)';
+  if(!rows.length){$('#gw-list').innerHTML='';return;}
+  const D=r=>Math.round((new Date(r.date+'T00:00:00')-new Date(b.birth+'T00:00:00'))/86400000);
+  $('#gw-list').innerHTML='<details'+(rows.length<=6?' open':'')+'><summary>ประวัติการวัด '+rows.length+' ครั้ง</summary>'+rows.map((r,i)=>{
+    const prev=r.kg&&rows.slice(i+1).find(x=>x.kg);let gain='';
+    if(prev){const d=D(r)-D(prev),v=Math.round((r.kg-prev.kg)*1000/d);if(d>0)gain=(v>0?'+':'')+v+' g/วัน';}
+    const p=(k,y)=>b.sex&&b.birth&&y?' <span class="hint">'+pText(zOf(k,b.sex,D(r),y))+'</span>':'';
+    return '<div class="gwrow"><span>'+esc(fmtDateShort(r.date))+(r.birth?' แรกคลอด':'')+'<br><span class="hint">'+gain+'</span></span><span class="num">'+(r.kg?r.kg.toFixed(2)+' kg'+p('w',r.kg):'–')+'</span><span class="num">'+(r.cm?r.cm+' cm'+p('l',r.cm):'–')+'</span>'+(r.birth?'<span></span>':'<button class="chip" type="button" data-gdel="'+esc(r.date)+'" style="padding:2px 10px;font-size:12px">ลบ</button>')+'</div>';
+  }).join('')+'</details>';
+  $('#gw-list').querySelectorAll('[data-gdel]').forEach(btn=>btn.onclick=async()=>{
+    if(!btn.dataset.armed){btn.dataset.armed='1';btn.textContent='ยืนยันลบ';return;}
+    b.growth=(b.growth||[]).filter(x=>x.date!==btn.dataset.gdel);await put('babies',b);if(baby.id===b.id)baby=b;renderGrowth(b);renderGrowthChart();renderDevToday();renderTodayCard();});
 }
 const num=v=>v===''||v==null?null:Number(v);
 $('#bf-save').onclick=async()=>{
@@ -1434,10 +1565,18 @@ $('#bf-del').onclick=async()=>{const btn=$('#bf-del');
   for(const e of (await getAll('entries')).filter(x=>x.babyId===id)){for(const c of e.clips||[])if(c.audioKey)await del('audio',c.audioKey);await del('entries',e.id);}
   for(const f of (await getAll('feeds')).filter(x=>x.babyId===id))await del('feeds',f.id);
   await del('babies',id);babies=babies.filter(b=>b.id!==id);await switchBaby(babies[0].id);toast('ลบแล้ว');};
+let gwConfirm='';
 $('#gw-add').onclick=async()=>{const b=editing;const d=$('#gw-date').value,kg=num($('#gw-kg').value),cm=num($('#gw-cm').value);const st=$('#gw-st');
-  if(!d||(kg==null&&cm==null)){st.className='status err';st.textContent='ใส่วันที่และน้ำหนักหรือความยาว';return;}
-  b.growth=(b.growth||[]).filter(x=>x.date!==d).concat([{date:d,kg,cm}]);await put('babies',b);if(baby.id===b.id)baby=b;
-  st.className='status ok';st.textContent='เพิ่มแล้ว';$('#gw-kg').value='';$('#gw-cm').value='';renderGrowth(b);renderGrowthChart();renderDevToday();renderTodayCard();};
+  const err=t=>{st.className='status err';st.textContent=t;};
+  if(!d||(kg==null&&cm==null))return err('ใส่วันที่ และน้ำหนักหรือความยาวอย่างน้อย 1 อย่าง');
+  if(d>dateInput(Date.now()))return err('วันที่ต้องไม่เกินวันนี้');
+  if(b.birth&&d<b.birth)return err('วันที่ต้องไม่ก่อนวันเกิด');
+  if((kg!=null&&!(kg>=0.5&&kg<=40))||(cm!=null&&!(cm>=25&&cm<=130)))return err('ตรวจหน่วยอีกครั้ง น้ำหนักเป็นกิโลกรัม ความยาวเป็นเซนติเมตร');
+  if(b.birth&&b.sex){const day=Math.round((new Date(d)-new Date(b.birth))/86400000),sig=[d,kg,cm].join();
+    if(((kg!=null&&Math.abs(zOf('w',b.sex,day,kg))>4.5)||(cm!=null&&Math.abs(zOf('l',b.sex,day,cm))>4.5))&&gwConfirm!==sig){gwConfirm=sig;return err('ค่านี้ห่างจากเด็กวัยเดียวกันมาก ตรวจตัวเลขอีกครั้ง ถ้าถูกแล้วให้กดบันทึกซ้ำ');}}
+  const old=(b.growth||[]).find(x=>x.date===d)||{}; // same day: keep the measure that was not entered this time
+  b.growth=(b.growth||[]).filter(x=>x.date!==d).concat([{date:d,kg:kg??old.kg??null,cm:cm??old.cm??null}]);await put('babies',b);if(baby.id===b.id)baby=b;
+  st.className='status ok';st.textContent='บันทึกแล้ว ดูผลประเมินด้านล่าง';$('#gw-kg').value='';$('#gw-cm').value='';renderGrowth(b);renderGrowthChart();renderDevToday();renderTodayCard();};
 async function switchBaby(id){baby=babies.find(b=>b.id===id)||babies[0];lsSet('ba-active',baby.id);editing=null;await load();renderAll();if(!$('#pane-baby').hidden)renderBabyPane();}
 $('#baby-name').onclick=()=>{renderBabyPane();showTab('baby');};
 

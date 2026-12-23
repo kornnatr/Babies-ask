@@ -1,4 +1,4 @@
-const CACHE = 'babies-ask-v9';
+const CACHE = 'babies-ask-v10';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './baby-192.png', './baby-512.png', './apple-touch-icon.png', './badge-96.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS.map(u => new Request(u, {cache: 'reload'})))).then(() => self.skipWaiting()));
